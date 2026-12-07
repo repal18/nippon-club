@@ -3,184 +3,119 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#fff5f7">
-  <meta name="description" content="Nippon Club — komunitas belajar bahasa dan budaya Jepang. Learn, Connect, Explore!">
-  <title>Nippon Club — Japanese Language & Culture Club</title>
+  <meta name="theme-color" content="#f7f5e9">
+  <title>Klepon Club — 日本語クラブ</title>
+  <meta name="description" content="Klepon Club: tempat belajar bahasa dan budaya Jepang dengan cara yang santai, seru, dan bareng-bareng.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="announcement">🌸 いらっしゃいませ！ Welcome to Nippon Club — Let's learn Japanese together!</div>
-  <header class="site-header">
-    <a class="brand" href="#home" aria-label="Nippon Club home">
-      <span class="brand-mark">日</span>
-      <span><strong>NIPPON CLUB</strong><small>日本語クラブ</small></span>
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="header">
+    <a class="brand" href="#home" id="brandSecret" aria-label="Klepon Club home">
+      <span class="brand-icon">K</span><span><b>KLEPON CLUB</b><small>日本語クラブ · belajar sambil seru-seruan</small></span>
     </a>
-    <div class="theme-picker" id="themePicker">
-      <button class="theme-trigger" id="themeTrigger" type="button" aria-expanded="false" aria-controls="themeOptions"><span class="palette-icon">◉</span><span id="themeCurrentLabel">Tema</span><span class="theme-chevron">⌄</span></button>
-      <div class="theme-options" id="themeOptions" hidden>
-        <p>PILIH WARNA TEMA</p>
-        <button type="button" class="theme-option" data-theme-choice="sakura"><span class="theme-swatch swatch-sakura"></span><span><strong>Sakura Pink</strong><small>Soft & kawaii</small></span><span class="theme-check">✓</span></button>
-        <button type="button" class="theme-option" data-theme-choice="matcha"><span class="theme-swatch swatch-matcha"></span><span><strong>Matcha Green</strong><small>Calm & natural</small></span><span class="theme-check">✓</span></button>
-        <button type="button" class="theme-option" data-theme-choice="ocean"><span class="theme-swatch swatch-ocean"></span><span><strong>Ocean Blue</strong><small>Fresh & clean</small></span><span class="theme-check">✓</span></button>
-        <button type="button" class="theme-option" data-theme-choice="lavender"><span class="theme-swatch swatch-lavender"></span><span><strong>Lavender</strong><small>Dreamy & soft</small></span><span class="theme-check">✓</span></button>
-        <button type="button" class="theme-option" data-theme-choice="midnight"><span class="theme-swatch swatch-midnight"></span><span><strong>Midnight</strong><small>Dark & elegant</small></span><span class="theme-check">✓</span></button>
+    <button class="mobile-menu" id="mobileMenu" aria-label="Buka navigasi">☰</button>
+    <nav id="nav">
+      <a href="#about">Kenalan</a><a href="#activities">Keseruan</a><a href="#learn">Belajar</a><a href="#hangout">Gabung</a>
+    </nav>
+    <div class="header-actions">
+      <button class="sound-toggle" id="soundToggle" aria-pressed="false" title="Aktifkan suara"><span id="soundIcon">♪</span><span id="soundLabel">Suara off</span></button>
+      <div class="theme-holder">
+        <button class="theme-toggle" id="themeToggle">◐ <span>Tema</span>⌄</button>
+        <div class="theme-pop" id="themePop">
+          <button data-theme="pandan"><i class="dot pandan"></i>Pandan</button>
+          <button data-theme="sakura"><i class="dot sakura"></i>Sakura</button>
+          <button data-theme="ocean"><i class="dot ocean"></i>Ocean</button>
+          <button data-theme="lavender"><i class="dot lavender"></i>Lavender</button>
+          <button data-theme="night"><i class="dot night"></i>Night mode</button>
+        </div>
       </div>
     </div>
-    <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false">☰</button>
-    <nav class="main-nav" id="mainNav">
-      <a href="#home" class="nav-link active">Home</a>
-      <a href="#about" class="nav-link">About</a>
-      <a href="#activities" class="nav-link">Activities</a>
-      <a href="#academy" class="nav-link">Academy</a>
-      <a href="#team" class="nav-link">Our Team</a>
-      <a href="#join" class="nav-join">Join us <span>♡</span></a>
-    </nav>
   </header>
 
   <main>
-    <section class="hero section-wrap" id="home">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> JAPANESE LANGUAGE & CULTURE CLUB</div>
-        <h1>こんにちは!<br>Let's explore<br><span>Japan</span> together.</h1>
-        <p class="hero-desc">Belajar bahasa Jepang, mengenal budayanya, dan bertemu teman baru. Tidak perlu jago dulu untuk memulai — yuk belajar bareng!</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#academy">Start Learning <span>↗</span></a>
-          <a class="btn btn-soft" href="#about">Discover our club</a>
+    <section class="hero wrap" id="home">
+      <div class="hero-text reveal">
+        <div class="eyebrow"><span class="pulse"></span> JAPANESE LANGUAGE & CULTURE CLUB</div>
+        <div class="hero-sticker">INDONESIAN VIBES, JAPANESE CURIOSITY ✦</div>
+        <h1>Belajar Jepang?<br><span>Gas, kuy!</span></h1>
+        <p class="hero-lead">Dari <b>こんにちは</b> sampai bisa ngobrol santai. Tempat kumpul para pencinta Jepang untuk belajar, main, dan kenalan budaya baru—tanpa harus jago dulu.</p>
+        <div class="hero-buttons"><a class="btn primary" href="#learn">Mulai eksplorasi <span>↘</span></a><a class="btn soft" href="#hangout">Ikut nongkrong <span>✿</span></a></div>
+        <div class="hero-proof"><span>🍡</span> No pressure, just progress. <span class="tiny-sep">•</span> ちょっとずつ (sedikit demi sedikit)</div>
+      </div>
+      <div class="hero-stage reveal">
+        <div class="stage-sun"></div><div class="stage-ring ring-a"></div><div class="stage-ring ring-b"></div>
+        <div class="floating-word word-a">もちもち!</div><div class="floating-word word-b">こんにちは</div>
+        <div class="mascot" id="mascot" role="button" tabindex="0" aria-label="Klik maskot Klepon">
+          <svg class="klepon-svg" viewBox="0 0 260 260" role="img" aria-label="Maskot klepon hijau yang lucu">
+            <ellipse cx="130" cy="226" rx="76" ry="13" fill="#244f39" opacity=".12"/>
+            <path class="body-shape" d="M48 145 C42 92 77 38 130 32 C183 38 218 92 212 145 C207 197 174 220 130 220 C86 220 53 197 48 145Z" fill="#75b96b" stroke="#386b49" stroke-width="5"/>
+            <path d="M68 107 C79 68 105 52 130 49 C153 52 177 68 190 107 C158 91 99 91 68 107Z" fill="#9bd88b" opacity=".65"/>
+            <path d="M81 166 C96 179 112 185 130 185 C148 185 164 179 179 166" fill="none" stroke="#39704a" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="100" cy="137" rx="8" ry="11" fill="#243d30"/><ellipse cx="160" cy="137" rx="8" ry="11" fill="#243d30"/>
+            <circle cx="85" cy="153" r="9" fill="#e98c88" opacity=".8"/><circle cx="175" cy="153" r="9" fill="#e98c88" opacity=".8"/>
+            <path d="M119 154 Q130 164 141 154" fill="none" stroke="#243d30" stroke-width="4" stroke-linecap="round"/>
+            <path d="M58 167 Q34 175 31 151" fill="none" stroke="#386b49" stroke-width="7" stroke-linecap="round"/>
+            <path d="M202 167 Q226 175 229 151" fill="none" stroke="#386b49" stroke-width="7" stroke-linecap="round"/>
+            <path d="M93 215 L87 231 M167 215 L173 231" stroke="#386b49" stroke-width="8" stroke-linecap="round"/>
+            <path d="M121 29 Q105 8 88 20 Q104 38 121 29Z" fill="#4e9657"/><path d="M137 28 Q154 5 173 19 Q155 39 137 28Z" fill="#4e9657"/>
+            <circle cx="130" cy="23" r="7" fill="#f1d88b"/>
+            <path d="M76 93 Q61 76 73 61" fill="none" stroke="#d7efb7" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <span class="mascot-hint">klik aku! ✨</span>
         </div>
-        <div class="hero-note"><span class="note-icon">🌷</span><span><strong>はじめまして!</strong><small>Hajimemashite — Nice to meet you!</small></span></div>
-      </div>
-      <div class="hero-art">
-        <div class="sun-disc"></div>
-        <div class="float-card float-top">🌸 <span>さくら</span></div>
-        <div class="japan-card">
-          <div class="card-sky"><span class="cloud cloud-one"></span><span class="cloud cloud-two"></span><div class="sun"></div></div>
-          <div class="fuji"><div class="snow"></div></div>
-          <div class="card-ground"><span>日本へようこそ</span><small>WELCOME TO JAPAN</small></div>
-        </div>
-        <div class="float-card float-bottom">🍡 <span>たのしい!</span></div>
-        <span class="sparkle sparkle-one">✦</span><span class="sparkle sparkle-two">✧</span>
-      </div>
-      <div class="hero-stamp">N° 01<br><small>LEARN<br>TOGETHER</small></div>
-    </section>
-
-    <section class="quick-strip">
-      <div><span>あ</span><strong>Learn</strong><small>Bahasa Jepang</small></div>
-      <div><span>🌸</span><strong>Explore</strong><small>Budaya Jepang</small></div>
-      <div><span>♡</span><strong>Connect</strong><small>Teman & komunitas</small></div>
-      <div><span>✦</span><strong>Grow</strong><small>Berani mencoba</small></div>
-    </section>
-
-    <section class="section section-wrap" id="about">
-      <div class="section-heading">
-        <div><span class="eyebrow">ABOUT OUR CLUB</span><h2>A little club,<br><span>big curiosity.</span></h2></div>
-        <p>Nippon Club adalah ruang seru untuk mengenal bahasa dan budaya Jepang. Kita belajar bersama dari dasar, saling mendukung, dan berkembang lewat kegiatan kreatif.</p>
-      </div>
-      <div class="about-grid">
-        <div class="about-note">
-          <div class="note-top"><span>私たちについて</span><span>✿</span></div>
-          <h3>More than<br>just a language club.</h3>
-          <p>Kami percaya belajar bahasa baru bisa membuka banyak kesempatan. Di sini, setiap anggota boleh belajar sesuai ritmenya dan tidak takut membuat kesalahan.</p>
-          <div class="note-footer">一緒に頑張ろう！ <small>Issho ni ganbarou — Let's do our best!</small></div>
-        </div>
-        <div class="value-card pink"><span class="value-icon">🎀</span><h3>Friendly Space</h3><p>Lingkungan belajar yang santai, suportif, dan terbuka untuk pemula.</p></div>
-        <div class="value-card yellow"><span class="value-icon">📚</span><h3>Learn by Doing</h3><p>Belajar lewat latihan, permainan, percakapan, dan aktivitas seru.</p></div>
-        <div class="value-card lavender"><span class="value-icon">🌏</span><h3>Culture Matters</h3><p>Mengenal tradisi, kebiasaan, seni, dan kehidupan di Jepang.</p></div>
+        <div class="stage-caption"><b>KENALAN SAMA KLEPI!</b><span>maskot resmi tidak resmi klub 🍃</span></div>
+        <span class="sparkle s1">✦</span><span class="sparkle s2">✳</span><span class="sparkle s3">✧</span>
       </div>
     </section>
 
-    <section class="section activities-section" id="activities">
-      <div class="section-wrap">
-        <div class="section-heading">
-          <div><span class="eyebrow">WHAT WE DO</span><h2>Little moments,<br><span>fun memories.</span></h2></div>
-          <p>Belajar tidak harus selalu duduk dan mencatat. Ada banyak cara menyenangkan untuk mengenal Jepang!</p>
-        </div>
-        <div class="activity-grid">
-          <article class="activity-card">
-            <div class="activity-visual visual-pink"><span>あ</span><i>✿</i></div>
-            <div class="activity-content"><span class="mini-label">LANGUAGE</span><h3>Japanese Class</h3><p>Latihan huruf, kosakata, tata bahasa, dan percakapan dasar.</p></div>
-          </article>
-          <article class="activity-card">
-            <div class="activity-visual visual-yellow"><span>🍙</span><i>✦</i></div>
-            <div class="activity-content"><span class="mini-label">CULTURE</span><h3>Culture Day</h3><p>Mengenal makanan, festival, tradisi, dan kebiasaan Jepang.</p></div>
-          </article>
-          <article class="activity-card">
-            <div class="activity-visual visual-lilac"><span>🎨</span><i>♡</i></div>
-            <div class="activity-content"><span class="mini-label">CREATIVE</span><h3>Creative Workshop</h3><p>Origami, kaligrafi, kerajinan, dan proyek kreatif bertema Jepang.</p></div>
-          </article>
-        </div>
-        <p class="content-hint">*Contoh kegiatan — sesuaikan dengan program kerja ekskul yang sebenarnya.</p>
+    <div class="marquee"><div>日本語を楽しもう！ <b>✳</b> BELAJAR BARENG <b>✳</b> GANBATTE! <b>✳</b> SANTAI TAPI SAMPAI <b>✳</b> 日本語を楽しもう！ <b>✳</b></div></div>
+
+    <section class="wrap section about" id="about">
+      <div class="section-top reveal"><div><div class="eyebrow">01 / WHAT IS THIS PLACE?</div><h2>Namanya Klepon,<br><em>belajarnya Jepang.</em></h2></div><p>Klub santai buat yang suka Jepang atau baru mau mulai. Kita nggak mengejar siapa paling jago—yang penting berani mencoba dan menikmati prosesnya.</p></div>
+      <div class="feature-grid">
+        <article class="feature feature-big reveal"><span class="feature-emoji">🍡</span><small>OUR LITTLE PHILOSOPHY</small><h3>Manisnya bareng-bareng.</h3><p>Seperti klepon, hal sederhana bisa jadi menyenangkan saat dibagi. Di sini semua boleh belajar dari nol.</p><span class="big-jp">一緒に!</span></article>
+        <article class="feature reveal"><span class="feature-icon">あ</span><small>LANGUAGE</small><h3>Bahasa Jepang</h3><p>Kenalan dengan huruf, kosakata, dan percakapan sehari-hari.</p></article>
+        <article class="feature reveal"><span class="feature-icon">🎏</span><small>CULTURE</small><h3>Budaya Jepang</h3><p>Anime, makanan, tradisi, musik, sampai hal unik lainnya.</p></article>
+        <article class="feature reveal"><span class="feature-icon">🫶</span><small>COMMUNITY</small><h3>Teman baru</h3><p>Tempat ngobrol, berbagi minat, dan saling menyemangati.</p></article>
       </div>
     </section>
 
-    <section class="section section-wrap academy-section" id="academy">
-      <div class="academy-intro">
-        <div><span class="eyebrow">NIPPON MINI ACADEMY</span><h2>Your Japanese<br><span>starts here.</span></h2></div>
-        <p>Mulai dari hal kecil. Pilih materi, pelajari kartu kosakata, lalu uji pemahamanmu lewat kuis singkat.</p>
+    <section class="activity-band" id="activities"><div class="wrap section">
+      <div class="section-top reveal"><div><div class="eyebrow">02 / CLUB ACTIVITIES</div><h2>Agenda? Bisa jadi<br><em>seseru ini.</em></h2></div><p>Aktivitas bisa berubah sesuai ide dan kesepakatan anggota. Ini inspirasi keseruan yang bisa kita adakan.</p></div>
+      <div class="activity-grid">
+        <article class="activity-card reveal"><div class="activity-art hiragana">あ<span>い</span><b>う</b></div><small>01 · LEARN</small><h3>Belajar bareng</h3><p>Latihan huruf, kosakata, dan percakapan tanpa takut salah.</p></article>
+        <article class="activity-card reveal"><div class="activity-art matsuri"><span>祭</span><i>✿</i><b>♪</b></div><small>02 · CULTURE</small><h3>Japanese vibes</h3><p>Eksplorasi budaya, musik, kuliner, dan kreativitas Jepang.</p></article>
+        <article class="activity-card reveal"><div class="activity-art game"><span>GAME</span><b>!</b><i>?</i></div><small>03 · PLAY</small><h3>Games & meme</h3><p>Kuis receh, tebak kata, meme, dan tantangan mini.</p></article>
       </div>
-      <div class="lesson-tabs" role="tablist" aria-label="Materi belajar">
-        <button class="lesson-tab selected" data-lesson="hiragana" role="tab" aria-selected="true">あ Hiragana</button>
-        <button class="lesson-tab" data-lesson="katakana" role="tab" aria-selected="false">ア Katakana</button>
-        <button class="lesson-tab" data-lesson="vocab" role="tab" aria-selected="false">♡ Vocabulary</button>
+    </div></section>
+
+    <section class="wrap section learn-section" id="learn">
+      <div class="learn-intro reveal"><div class="eyebrow">03 / MINI LEARNING CORNER</div><h2>Belajar dikit,<br><em>naik level dikit.</em></h2><p>Mulai dari beberapa kata dasar. Balik kartu untuk melihat arti atau cara bacanya.</p>
+        <div class="daily-card"><span>今日のことば · WORD OF THE DAY</span><b id="dailyWord">がんばって</b><small id="dailyMeaning">Ganbatte · semangat!</small><button id="newDaily">Kata lainnya ↻</button></div>
       </div>
-      <div class="study-panel">
-        <div class="study-info"><span class="study-kicker">QUICK STUDY CARD</span><h3 id="lessonTitle">Hiragana Starter</h3><p id="lessonDescription">Hiragana adalah salah satu sistem penulisan Jepang. Yuk kenali beberapa huruf dasar!</p><div class="study-progress"><span id="cardCount">CARD 1 / 5</span><div><i id="progressBar"></i></div></div></div>
-        <div class="flashcard-wrap">
-          <button class="flashcard" id="flashcard" aria-label="Balik kartu untuk melihat arti">
-            <span class="flash-label" id="flashLabel">HIRAGANA</span><strong id="flashCharacter">あ</strong><span id="flashMeaning">Klik untuk melihat cara baca</span><small>↻ TAP TO FLIP</small>
-          </button>
-          <div class="card-controls"><button class="round-btn" id="prevCard" aria-label="Kartu sebelumnya">←</button><button class="round-btn next" id="nextCard" aria-label="Kartu berikutnya">→</button></div>
-        </div>
-      </div>
-      <div class="quiz-box">
-        <div><span class="quiz-emoji">🧠</span><div><strong>Ready for a mini quiz?</strong><small>Uji ingatanmu dengan satu pertanyaan singkat.</small></div></div>
-        <button class="btn btn-dark" id="quizButton">Start a quiz <span>→</span></button>
-      </div>
-      <div class="quiz-area" id="quizArea" hidden>
-        <div class="quiz-question" id="quizQuestion"></div>
-        <div class="quiz-options" id="quizOptions"></div>
-        <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
-        <button class="btn btn-primary" id="nextQuestion" hidden>Next question →</button>
+      <div class="learning-box reveal">
+        <div class="tabs"><button class="tab active" data-deck="hiragana">Hiragana</button><button class="tab" data-deck="katakana">Katakana</button><button class="tab" data-deck="vocab">Kosakata</button></div>
+        <button class="study-card" id="studyCard"><small id="cardHint">KLIK UNTUK MEMBALIK</small><strong id="cardFront">あ</strong><span id="cardBack">Apa cara bacanya?</span><i>↻ flip card</i></button>
+        <div class="study-controls"><button id="cardPrev" aria-label="Kartu sebelumnya">←</button><span id="cardNumber">01 / 05</span><button id="cardNext" aria-label="Kartu berikutnya">→</button></div>
+        <div class="quiz-callout"><div><b>Otak siap diajak mikir?</b><span>3 pertanyaan singkat. No pressure!</span></div><button class="btn primary" id="quizStart">Gas kuis! ↗</button></div>
+        <div class="quiz-box" id="quizBox" hidden><div class="quiz-head"><span id="quizStep">SOAL 1/3</span><span id="quizPoints">SKOR 0</span></div><h3 id="quizTitle">Apa cara baca あ?</h3><div class="quiz-choices" id="quizChoices"></div><p id="quizResult" aria-live="polite"></p><button class="btn primary" id="quizNext" hidden>Lanjut →</button></div>
       </div>
     </section>
 
-    <section class="quote-section">
-      <div class="quote-mark">“</div>
-      <p>千里の道も一歩から。</p>
-      <h3>Even a journey of a thousand miles begins with one step.</h3>
-      <span>— Japanese Proverb</span>
-      <div class="quote-flower">🌸</div>
-    </section>
+    <section class="meme-section"><div class="wrap meme-wrap reveal"><div><div class="eyebrow">04 / VERY IMPORTANT RESEARCH</div><h2>Butuh hiburan<br><em>setelah belajar?</em></h2><p>Tekan tombol ini untuk menerima kebijaksanaan klub yang kadang tidak diminta.</p><button class="btn primary" id="memeButton">Kasih meme dong 🎲</button></div><div class="meme-card"><div class="meme-top"><span>📡 KLEPON MEME TRANSMISSION</span><span>● LIVE</span></div><div class="meme-face" id="memeFace">🫠</div><b id="memeText">Aku: hari ini mau hafal 20 kata Jepang.</b><small id="memeSub">Juga aku 5 menit kemudian: lupa あ itu apa.</small></div></div></section>
 
-    <section class="section section-wrap team-section" id="team">
-      <div class="section-heading">
-        <div><span class="eyebrow">THE PEOPLE BEHIND THE CLUB</span><h2>Meet our <span>team.</span></h2></div>
-        <p>Orang-orang yang membantu Nippon Club tumbuh dan menjadi tempat belajar yang menyenangkan.</p>
-      </div>
-      <div class="team-grid">
-        <article class="team-card"><div class="avatar avatar-one">👑</div><span class="team-role">CLUB LEADER</span><h3>Nama Ketua</h3><p>Koordinator kegiatan klub</p></article>
-        <article class="team-card"><div class="avatar avatar-two">🌷</div><span class="team-role">VICE LEADER</span><h3>Nama Wakil</h3><p>Mendukung jalannya organisasi</p></article>
-        <article class="team-card"><div class="avatar avatar-three">📖</div><span class="team-role">SECRETARY</span><h3>Nama Sekretaris</h3><p>Administrasi dan dokumentasi</p></article>
-        <article class="team-card"><div class="avatar avatar-four">🍡</div><span class="team-role">TREASURER</span><h3>Nama Bendahara</h3><p>Pengelolaan keuangan klub</p></article>
-      </div>
-      <p class="content-hint">Ganti nama dan jabatan di atas dengan data pengurus yang sebenarnya.</p>
-    </section>
-
-    <section class="join-section" id="join">
-      <div class="join-decoration">✿</div>
-      <div class="join-inner"><span class="eyebrow">YOUR NEXT ADVENTURE</span><h2>Ready to say<br><span>はじめよう!</span></h2><p>Yuk jadi bagian dari Nippon Club. Belajar hal baru, kenalan dengan teman, dan jelajahi serunya bahasa serta budaya Jepang!</p><a class="btn btn-white" href="mailto:EMAIL_EKSKUL_KAMU?subject=Informasi%20Nippon%20Club">I'm interested <span>♡</span></a><small>Ganti alamat email pada tombol ini dengan kontak resmi ekskul.</small></div>
-      <div class="join-mascot">🐰<span>よろしくね!</span></div>
-    </section>
+    <section class="hangout" id="hangout"><div class="wrap hangout-inner"><div class="hangout-copy reveal"><div class="eyebrow">05 / COME HANG OUT</div><h2>Jangan jadi penonton<br><em>doang, yuk gabung!</em></h2><p>Punya minat sama Jepang? Gabung grup untuk ngobrol, dapat info kegiatan, dan kenalan sama teman-teman lain.</p><a class="btn whatsapp" id="whatsappLink" href="https://chat.whatsapp.com/ISI_LINK_GRUP_KAMU" target="_blank" rel="noopener">Gabung grup WhatsApp <span>↗</span></a><small class="wa-note">Admin: ganti tautan contoh ini dengan link undangan grup WhatsApp klub.</small></div><div class="hangout-art reveal"><div class="bubble">いっしょに<br>楽しもう!</div><div class="mini-klepon">🍡</div><div class="hangout-sticker">YOU'RE<br>WELCOME!</div></div></div></section>
   </main>
 
-  <footer class="footer">
-    <a class="brand footer-brand" href="#home"><span class="brand-mark">日</span><span><strong>NIPPON CLUB</strong><small>日本語クラブ</small></span></a>
-    <p>Made with ♡ by Nippon Club</p>
-    <a href="#home" class="back-top">Back to top ↑</a>
-    <small class="copyright">© <span id="year"></span> Nippon Club. Learn, Connect, Explore.</small>
-  </footer>
+  <footer class="footer"><a class="brand" href="#home"><span class="brand-icon">K</span><span><b>KLEPON CLUB</b><small>日本語クラブ</small></span></a><span>Belajar · Berteman · Bersenang-senang</span><button id="creatorSecret" class="creator-secret" title="psst...">made with 🍃 & curiosity</button><span>© 2026 Klepon Club</span></footer>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="creator-modal" id="creatorModal" aria-hidden="true"><div class="creator-box"><button class="modal-close" id="modalClose" aria-label="Tutup">×</button><div class="creator-star">✦</div><small>YOU FOUND THE SECRET!</small><h2>Website ini diracik oleh<br><em>Repal</em> ✨</h2><p>Dengan bantuan Cum dan sedikit kegabutan yang produktif.</p><span>ありがとう！</span></div></div>
   <script src="script.js"></script>
 </body>
 </html>

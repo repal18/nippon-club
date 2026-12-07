@@ -1,178 +1,110 @@
-const menuToggle = document.getElementById('menuToggle');
-const mainNav = document.getElementById('mainNav');
-menuToggle.addEventListener('click', () => {
-  const opened = mainNav.classList.toggle('open');
-  menuToggle.setAttribute('aria-expanded', String(opened));
-  menuToggle.textContent = opened ? '×' : '☰';
-});
-document.querySelectorAll('.main-nav a').forEach(link => link.addEventListener('click', () => {
-  mainNav.classList.remove('open');
-  menuToggle.setAttribute('aria-expanded', 'false');
-  menuToggle.textContent = '☰';
+// Klepon Club interactions — plain JavaScript, no external libraries.
+const root = document.documentElement;
+const themeToggle = document.getElementById("themeToggle");
+const themePop = document.getElementById("themePop");
+const themes = ["pandan","sakura","ocean","lavender","night"];
+try { const saved = localStorage.getItem("klepon-theme"); if (themes.includes(saved)) root.dataset.theme = saved; } catch(e) {}
+themeToggle.addEventListener("click",()=>themePop.classList.toggle("open"));
+themePop.querySelectorAll("[data-theme]").forEach(btn=>btn.addEventListener("click",()=>{
+  const theme=btn.dataset.theme; if(themes.includes(theme)){root.dataset.theme=theme;try{localStorage.setItem("klepon-theme",theme)}catch(e){}}
+  themePop.classList.remove("open");
 }));
+document.addEventListener("click",e=>{if(!e.target.closest(".theme-holder"))themePop.classList.remove("open")});
 
-const lessons = {
-  hiragana: {
-    title: 'Hiragana Starter',
-    description: 'Hiragana adalah salah satu sistem penulisan Jepang. Yuk kenali beberapa huruf dasar!',
-    label: 'HIRAGANA',
-    cards: [['あ','a'],['い','i'],['う','u'],['え','e'],['お','o']]
-  },
-  katakana: {
-    title: 'Katakana Starter',
-    description: 'Katakana sering digunakan untuk menulis kata serapan dan nama dari bahasa asing.',
-    label: 'KATAKANA',
-    cards: [['ア','a'],['イ','i'],['ウ','u'],['エ','e'],['オ','o']]
-  },
-  vocab: {
-    title: 'Everyday Vocabulary',
-    description: 'Mulai kumpulkan kosakata sederhana yang sering digunakan dalam percakapan.',
-    label: 'VOCABULARY',
-    cards: [['こんにちは','konnichiwa · halo'],['ありがとう','arigatou · terima kasih'],['ねこ','neko · kucing'],['みず','mizu · air'],['ともだち','tomodachi · teman']]
-  }
-};
-let currentLesson = 'hiragana';
-let cardIndex = 0;
-let flipped = false;
-const flashcard = document.getElementById('flashcard');
+const mobileMenu=document.getElementById("mobileMenu"),nav=document.getElementById("nav");
+mobileMenu.addEventListener("click",()=>nav.classList.toggle("open"));
+nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>nav.classList.remove("open")));
 
-function renderCard() {
-  const lesson = lessons[currentLesson];
-  const [front, back] = lesson.cards[cardIndex];
-  document.getElementById('lessonTitle').textContent = lesson.title;
-  document.getElementById('lessonDescription').textContent = lesson.description;
-  document.getElementById('flashLabel').textContent = lesson.label;
-  document.getElementById('flashCharacter').textContent = flipped ? back : front;
-  document.getElementById('flashCharacter').style.fontSize = flipped && currentLesson === 'vocab' ? '30px' : '74px';
-  document.getElementById('flashMeaning').textContent = flipped ? 'よくできました！' : 'Klik untuk melihat cara baca';
-  document.getElementById('cardCount').textContent = `CARD ${cardIndex + 1} / ${lesson.cards.length}`;
-  document.getElementById('progressBar').style.width = `${((cardIndex + 1) / lesson.cards.length) * 100}%`;
-  flashcard.setAttribute('aria-label', flipped ? `Jawaban: ${back}. Klik untuk kembali` : 'Balik kartu untuk melihat cara baca');
+const progress=document.getElementById("progressBar");
+window.addEventListener("scroll",()=>{const max=document.documentElement.scrollHeight-window.innerHeight;progress.style.width=(max>0?window.scrollY/max*100:0)+"%"},{passive:true});
+const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");observer.unobserve(entry.target)}}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+
+const mascot=document.getElementById("mascot"),toast=document.getElementById("toast");
+let toastTimer;
+function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2100)}
+const mascotLines=["Klepi: jangan lupa minum air ya! 🍃","Ganbatte! Kamu pasti bisa!","Klepon dulu, grammar kemudian. 🍡","Belajar 5 menit juga tetap progress!","Konnichiwa, manusia rajin!"];
+mascot.addEventListener("click",()=>{mascot.classList.remove("boop");void mascot.offsetWidth;mascot.classList.add("boop");showToast(mascotLines[Math.floor(Math.random()*mascotLines.length)]);playChime()});
+mascot.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();mascot.click()}});
+
+// Optional tiny synthesized chime. Nothing plays until the visitor opts in.
+let soundOn=false,audioCtx=null;
+const soundToggle=document.getElementById("soundToggle");
+function playChime(){
+  if(!soundOn)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const now=audioCtx.currentTime;
+    [523.25,659.25,783.99].forEach((freq,i)=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type="sine";osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,now+i*.09);
+      gain.gain.exponentialRampToValueAtTime(.07,now+i*.09+.02);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+i*.09+.22);
+      osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now+i*.09);osc.stop(now+i*.09+.24);
+    });
+  }catch(e){}
 }
-flashcard.addEventListener('click', () => { flipped = !flipped; renderCard(); });
-document.getElementById('prevCard').addEventListener('click', () => {
-  cardIndex = (cardIndex - 1 + lessons[currentLesson].cards.length) % lessons[currentLesson].cards.length;
-  flipped = false; renderCard();
+soundToggle.addEventListener("click",async()=>{
+  soundOn=!soundOn;
+  if(soundOn){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")await audioCtx.resume()}catch(e){}}
+  soundToggle.setAttribute("aria-pressed",String(soundOn));
+  document.getElementById("soundIcon").textContent=soundOn?"♫":"♪";
+  document.getElementById("soundLabel").textContent=soundOn?"Suara on":"Suara off";
+  if(soundOn)playChime();
 });
-document.getElementById('nextCard').addEventListener('click', () => {
-  cardIndex = (cardIndex + 1) % lessons[currentLesson].cards.length;
-  flipped = false; renderCard();
-});
-document.querySelectorAll('.lesson-tab').forEach(tab => tab.addEventListener('click', () => {
-  document.querySelectorAll('.lesson-tab').forEach(item => {
-    item.classList.remove('selected');
-    item.setAttribute('aria-selected', 'false');
-  });
-  tab.classList.add('selected');
-  tab.setAttribute('aria-selected', 'true');
-  currentLesson = tab.dataset.lesson;
-  cardIndex = 0; flipped = false; renderCard();
-}));
+
+// Daily Japanese phrase
+const dailyWords=[["がんばって","Ganbatte · semangat!"],["ありがとう","Arigatou · terima kasih"],["だいじょうぶ","Daijoubu · tidak apa-apa"],["おいしい","Oishii · enak!"],["ともだち","Tomodachi · teman"],["たのしい","Tanoshii · menyenangkan"],["またね","Mata ne · sampai nanti"]];
+function nextDaily(){const item=dailyWords[Math.floor(Math.random()*dailyWords.length)];document.getElementById("dailyWord").textContent=item[0];document.getElementById("dailyMeaning").textContent=item[1]}
+document.getElementById("newDaily").addEventListener("click",nextDaily);
+
+// Flash cards
+const decks={
+  hiragana:[["あ","a"],["い","i"],["う","u"],["え","e"],["お","o"]],
+  katakana:[["ア","a"],["イ","i"],["ウ","u"],["エ","e"],["オ","o"]],
+  vocab:[["こんにちは","konnichiwa · halo"],["ありがとう","arigatou · terima kasih"],["ねこ","neko · kucing"],["みず","mizu · air"],["ともだち","tomodachi · teman"]]
+};
+let deckName="hiragana",cardIndex=0,flipped=false;
+const cardFront=document.getElementById("cardFront"),cardBack=document.getElementById("cardBack"),cardHint=document.getElementById("cardHint");
+function renderCard(){const item=decks[deckName][cardIndex];cardFront.textContent=item[0];cardBack.textContent=flipped?item[1]:"Apa cara baca / artinya?";cardHint.textContent=flipped?"JAWABAN":"KLIK UNTUK MEMBALIK";document.getElementById("cardNumber").textContent=`${String(cardIndex+1).padStart(2,"0")} / 05`}
+function flip(){flipped=!flipped;renderCard()}
+document.getElementById("studyCard").addEventListener("click",flip);
+document.getElementById("cardPrev").addEventListener("click",()=>{cardIndex=(cardIndex+4)%5;flipped=false;renderCard()});
+document.getElementById("cardNext").addEventListener("click",()=>{cardIndex=(cardIndex+1)%5;flipped=false;renderCard()});
+document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));tab.classList.add("active");deckName=tab.dataset.deck;cardIndex=0;flipped=false;renderCard()}));
 renderCard();
 
-const quizData = [
-  {q:'Apa cara baca huruf あ?',a:['a','i','u','e'],correct:'a',explain:'Betul! あ dibaca “a”.'},
-  {q:'Apa arti ありがとう (arigatou)?',a:['Selamat pagi','Terima kasih','Sampai jumpa','Permisi'],correct:'Terima kasih',explain:'Betul! ありがとう berarti terima kasih.'},
-  {q:'Katakana ア dibaca...',a:['ka','a','sa','ta'],correct:'a',explain:'Betul! ア dibaca “a”.'}
+// Three-question quiz
+const questions=[
+  {q:"Apa cara baca あ?",opts:["a","i","u","e"],a:"a"},
+  {q:"Apa arti ありがとう?",opts:["Halo","Terima kasih","Selamat pagi","Teman"],a:"Terima kasih"},
+  {q:"Huruf katakana untuk bunyi 'i' adalah…",opts:["ア","ウ","イ","エ"],a:"イ"}
 ];
-let quizIndex = 0;
-let quizScore = 0;
-const quizArea = document.getElementById('quizArea');
-function showQuestion() {
-  const item = quizData[quizIndex];
-  document.getElementById('quizQuestion').textContent = `${quizIndex + 1}. ${item.q}`;
-  const options = document.getElementById('quizOptions');
-  options.innerHTML = '';
-  document.getElementById('quizFeedback').textContent = '';
-  document.getElementById('nextQuestion').hidden = true;
-  item.a.forEach(answer => {
-    const button = document.createElement('button');
-    button.className = 'quiz-option';
-    button.textContent = answer;
-    button.addEventListener('click', () => {
-      options.querySelectorAll('button').forEach(b => b.disabled = true);
-      if (answer === item.correct) {
-        quizScore++;
-        document.getElementById('quizFeedback').textContent = '🌸 ' + item.explain;
-      } else {
-        document.getElementById('quizFeedback').textContent = `Belum tepat. Jawaban yang benar: ${item.correct}. Semangat!`;
-      }
-      document.getElementById('nextQuestion').hidden = false;
-      document.getElementById('nextQuestion').textContent = quizIndex === quizData.length - 1 ? 'See my result ✨' : 'Next question →';
-    });
-    options.appendChild(button);
-  });
-}
-document.getElementById('quizButton').addEventListener('click', () => {
-  quizIndex = 0; quizScore = 0; quizArea.hidden = false;
-  showQuestion();
-  quizArea.scrollIntoView({behavior:'smooth',block:'center'});
-});
-document.getElementById('nextQuestion').addEventListener('click', () => {
-  quizIndex++;
-  if (quizIndex < quizData.length) showQuestion();
-  else {
-    document.getElementById('quizQuestion').textContent = `Quiz complete! Kamu mendapat ${quizScore} dari ${quizData.length} jawaban benar.`;
-    document.getElementById('quizOptions').innerHTML = '';
-    document.getElementById('quizFeedback').textContent = quizScore === 3 ? 'すごい！ Hebat sekali!' : 'よくできました！ Terus berlatih, ya!';
-    document.getElementById('nextQuestion').hidden = true;
-  }
-});
-document.getElementById('year').textContent = new Date().getFullYear();
+let qi=0,score=0,answered=false;
+const quizBox=document.getElementById("quizBox"),quizChoices=document.getElementById("quizChoices"),quizNext=document.getElementById("quizNext");
+function showQuiz(){answered=false;const q=questions[qi];document.getElementById("quizStep").textContent=`SOAL ${qi+1}/3`;document.getElementById("quizPoints").textContent=`SKOR ${score}`;document.getElementById("quizTitle").textContent=q.q;document.getElementById("quizResult").textContent="";quizNext.hidden=true;quizChoices.innerHTML="";
+ q.opts.forEach(option=>{const b=document.createElement("button");b.className="quiz-choice";b.textContent=option;b.addEventListener("click",()=>{if(answered)return;answered=true;if(option===q.a){score++;b.classList.add("correct");document.getElementById("quizResult").textContent="Betul! よくできました 🎉"}else{b.classList.add("wrong");document.getElementById("quizResult").textContent=`Belum tepat. Jawabannya ${q.a}.`}[...quizChoices.children].forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add("correct")});document.getElementById("quizPoints").textContent=`SKOR ${score}`;quizNext.hidden=false});quizChoices.appendChild(b)})}
+document.getElementById("quizStart").addEventListener("click",()=>{qi=0;score=0;quizBox.hidden=false;showQuiz();quizBox.scrollIntoView({behavior:"smooth",block:"nearest"})});
+quizNext.addEventListener("click",()=>{qi++;if(qi<questions.length)showQuiz();else{document.getElementById("quizStep").textContent="SELESAI";document.getElementById("quizPoints").textContent=`${score}/3`;document.getElementById("quizTitle").textContent=score===3?"Perfect! Kamu keren!":"Nice try! Terus latihan, ya.";quizChoices.innerHTML="";document.getElementById("quizResult").textContent="Klepi bangga sama kamu 🍡";quizNext.hidden=true}});
 
-const sections = document.querySelectorAll('main section[id]');
-const navLinks = document.querySelectorAll('.nav-link');
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`));
-      }
-    });
-  }, {rootMargin:'-35% 0px -55% 0px'});
-  sections.forEach(section => observer.observe(section));
-}
+// Random original club meme captions
+const memes=[
+ ["🫠","Aku: hari ini mau hafal 20 kata Jepang.","Juga aku 5 menit kemudian: lupa あ itu apa."],
+ ["🧠","Sensei: gampang kok, tinggal ingat aja.","Otakku: maaf, penyimpanan penuh."],
+ ["🐸","POV: baru belajar satu kosakata.","Langsung merasa siap pidato di Tokyo."],
+ ["🍡","Aku datang ke klub buat belajar Jepang.","Aku juga: kapan sesi jajannya?"],
+ ["👁️👄👁️","Ketika teman bilang 'nihongo jouzu!'","Padahal tadi cuma bilang arigatou."],
+ ["📚","Target hari ini: konsisten belajar.","Progress: buka website, lihat maskot, bahagia."]
+];
+document.getElementById("memeButton").addEventListener("click",()=>{const m=memes[Math.floor(Math.random()*memes.length)];document.getElementById("memeFace").textContent=m[0];document.getElementById("memeText").textContent=m[1];document.getElementById("memeSub").textContent=m[2];playChime()});
 
-
-// Theme switcher: remembers each visitor's choice on this device.
-const themePicker = document.getElementById('themePicker');
-const themeTrigger = document.getElementById('themeTrigger');
-const themeOptions = document.getElementById('themeOptions');
-const themeCurrentLabel = document.getElementById('themeCurrentLabel');
-const themeNames = {sakura:'Sakura Pink',matcha:'Matcha Green',ocean:'Ocean Blue',lavender:'Lavender',midnight:'Midnight'};
-function applyTheme(theme) {
-  const safeTheme = Object.hasOwn(themeNames, theme) ? theme : 'sakura';
-  document.body.dataset.theme = safeTheme;
-  themeCurrentLabel.textContent = themeNames[safeTheme];
-  document.querySelectorAll('[data-theme-choice]').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.themeChoice === safeTheme));
-  });
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', safeTheme === 'midnight' ? '#211e29' : safeTheme === 'matcha' ? '#edf4e9' : safeTheme === 'ocean' ? '#eaf5fb' : safeTheme === 'lavender' ? '#f2edfb' : '#fff5f7');
-  try { localStorage.setItem('nipponClubTheme', safeTheme); } catch (error) { /* Storage may be unavailable; theme still works for this visit. */ }
-}
-let savedTheme = 'sakura';
-try { savedTheme = localStorage.getItem('nipponClubTheme') || 'sakura'; } catch (error) { /* Use the default theme. */ }
-applyTheme(savedTheme);
-themeTrigger.addEventListener('click', () => {
-  const isOpen = !themeOptions.hidden;
-  themeOptions.hidden = isOpen;
-  themeTrigger.setAttribute('aria-expanded', String(!isOpen));
-});
-document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => {
-  applyTheme(button.dataset.themeChoice);
-  themeOptions.hidden = true;
-  themeTrigger.setAttribute('aria-expanded', 'false');
-}));
-document.addEventListener('click', event => {
-  if (!themePicker.contains(event.target)) {
-    themeOptions.hidden = true;
-    themeTrigger.setAttribute('aria-expanded', 'false');
-  }
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    themeOptions.hidden = true;
-    themeTrigger.setAttribute('aria-expanded', 'false');
-    themeTrigger.focus();
-  }
-});
+// Creator easter egg: five clicks on the tiny footer signature or the brand mark.
+let secretClicks=0,secretTimer;
+const modal=document.getElementById("creatorModal");
+function secretClick(){secretClicks++;clearTimeout(secretTimer);secretTimer=setTimeout(()=>secretClicks=0,1800);if(secretClicks>=5){secretClicks=0;modal.classList.add("open");modal.setAttribute("aria-hidden","false");playChime()}}
+document.getElementById("creatorSecret").addEventListener("click",secretClick);
+document.getElementById("brandSecret").addEventListener("click",e=>{if(++secretClicks>=5){e.preventDefault();secretClicks=0;modal.classList.add("open");modal.setAttribute("aria-hidden","false")}});
+function closeModal(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true")}
+document.getElementById("modalClose").addEventListener("click",closeModal);
+modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
