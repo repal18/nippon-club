@@ -1,526 +1,57 @@
 
 /* =========================================================
-   KLEPON CLUB — CORE ENGINE
-   Version 2.0
-   Vanilla JavaScript | Local Storage | No Dependencies
+   KLEPON CLUB — JAPANESE LEARNING PLAYGROUND
+   Core Engine v2.0
    ========================================================= */
 
 "use strict";
 
 /* =========================================================
-   1. UTILITIES
+   1. DATABASE
    ========================================================= */
 
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const DB_KEY = "kleponClub_v2";
 
-const safeText = (value = "") =>
-  String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-
-const randomItem = array => array[Math.floor(Math.random() * array.length)];
-
-const shuffle = array => {
-  const result = [...array];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-};
-
-const todayKey = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
-const formatDate = date => new Intl.DateTimeFormat("id-ID", {
-  day: "numeric",
-  month: "long",
-  year: "numeric"
-}).format(date);
-
-const clamp = (number, min, max) => Math.max(min, Math.min(max, number));
-
-const numberFormat = number => new Intl.NumberFormat("id-ID").format(number);
-
-function el(tag, className, content = "") {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (content !== undefined) node.innerHTML = content;
-  return node;
-}
-
-function setText(selector, value) {
-  const node = $(selector);
-  if (node) node.textContent = value;
-}
-
-function setHTML(selector, value) {
-  const node = $(selector);
-  if (node) node.innerHTML = value;
-}
-
-function setWidth(selector, value) {
-  const node = $(selector);
-  if (node) node.style.width = `${clamp(value, 0, 100)}%`;
-}
-
-
-/* =========================================================
-   2. DATA & DEFAULT PROFILE
-   ========================================================= */
-
-const STORAGE_KEY = "kleponClub_v2";
-
-const DEFAULT_STATE = {
-  name: "Japanese Learner",
-  avatar: "🍡",
-  theme: "midnight",
-
-  xp: 0,
-  lessons: 0,
-  games: 0,
-  streak: 0,
-
-  lastActive: null,
-  lastMissionDate: null,
-  completedLessons: [],
-  completedMissions: [],
-  unlockedAchievements: [],
-
-  gameScores: {},
-  activity: [],
-
-  preferences: {
-    speech: true,
-    animations: true
-  },
-
-  totalCorrect: 0,
-  totalAnswered: 0
-};
-
-function loadState() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-
-    if (!saved || typeof saved !== "object") {
-      return structuredClone(DEFAULT_STATE);
-    }
-
-    return {
-      ...structuredClone(DEFAULT_STATE),
-      ...saved,
-      preferences: {
-        ...DEFAULT_STATE.preferences,
-        ...(saved.preferences || {})
-      },
-      completedLessons: Array.isArray(saved.completedLessons) ? saved.completedLessons : [],
-      completedMissions: Array.isArray(saved.completedMissions) ? saved.completedMissions : [],
-      unlockedAchievements: Array.isArray(saved.unlockedAchievements) ? saved.unlockedAchievements : [],
-      activity: Array.isArray(saved.activity) ? saved.activity : [],
-      gameScores: saved.gameScores || {}
-    };
-  } catch (error) {
-    console.warn("Klepon Club: data storage tidak bisa dibaca.", error);
-    return structuredClone(DEFAULT_STATE);
-  }
-}
-
-let state = loadState();
-
-function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (error) {
-    console.warn("Klepon Club: gagal menyimpan data.", error);
-    toast("Penyimpanan browser penuh atau tidak tersedia.", "error");
-  }
-}
-
-
-/* =========================================================
-   3. XP, LEVEL & RANK
-   ========================================================= */
-
-const LEVELS = [
-  { name: "Beginner", title: "Fresh Mochi", min: 0, icon: "🍡" },
-  { name: "Apprentice", title: "Kana Explorer", min: 100, icon: "🌱" },
-  { name: "Learner", title: "Word Collector", min: 250, icon: "📚" },
-  { name: "Intermediate", title: "Grammar Ninja", min: 500, icon: "🥷" },
-  { name: "Advanced", title: "Kanji Hunter", min: 900, icon: "⚔️" },
-  { name: "Expert", title: "Japan Wanderer", min: 1500, icon: "🗾" },
-  { name: "Master", title: "Sensei Material", min: 2500, icon: "🏯" },
-  { name: "Legend", title: "Nihongo Legend", min: 4000, icon: "👑" }
+const vocabulary = [
+  {jp:"こんにちは",romaji:"Konnichiwa",meaning:"Halo / Selamat siang",category:"greetings"},
+  {jp:"おはよう",romaji:"Ohayou",meaning:"Selamat pagi",category:"greetings"},
+  {jp:"こんばんは",romaji:"Konbanwa",meaning:"Selamat malam",category:"greetings"},
+  {jp:"ありがとう",romaji:"Arigatou",meaning:"Terima kasih",category:"greetings"},
+  {jp:"すみません",romaji:"Sumimasen",meaning:"Permisi / Maaf",category:"greetings"},
+  {jp:"さようなら",romaji:"Sayounara",meaning:"Selamat tinggal",category:"greetings"},
+  {jp:"はい",romaji:"Hai",meaning:"Ya",category:"greetings"},
+  {jp:"いいえ",romaji:"Iie",meaning:"Tidak",category:"greetings"},
+  {jp:"みず",romaji:"Mizu",meaning:"Air",category:"food"},
+  {jp:"ごはん",romaji:"Gohan",meaning:"Nasi / Makanan",category:"food"},
+  {jp:"りんご",romaji:"Ringo",meaning:"Apel",category:"food"},
+  {jp:"パン",romaji:"Pan",meaning:"Roti",category:"food"},
+  {jp:"おちゃ",romaji:"Ocha",meaning:"Teh",category:"food"},
+  {jp:"さかな",romaji:"Sakana",meaning:"Ikan",category:"food"},
+  {jp:"にく",romaji:"Niku",meaning:"Daging",category:"food"},
+  {jp:"たまご",romaji:"Tamago",meaning:"Telur",category:"food"},
+  {jp:"ねこ",romaji:"Neko",meaning:"Kucing",category:"daily"},
+  {jp:"いぬ",romaji:"Inu",meaning:"Anjing",category:"daily"},
+  {jp:"ともだち",romaji:"Tomodachi",meaning:"Teman",category:"daily"},
+  {jp:"がっこう",romaji:"Gakkou",meaning:"Sekolah",category:"daily"},
+  {jp:"せんせい",romaji:"Sensei",meaning:"Guru",category:"daily"},
+  {jp:"がくせい",romaji:"Gakusei",meaning:"Pelajar",category:"daily"},
+  {jp:"ほん",romaji:"Hon",meaning:"Buku",category:"daily"},
+  {jp:"でんしゃ",romaji:"Densha",meaning:"Kereta",category:"daily"},
+  {jp:"たべる",romaji:"Taberu",meaning:"Makan",category:"verbs"},
+  {jp:"のむ",romaji:"Nomu",meaning:"Minum",category:"verbs"},
+  {jp:"みる",romaji:"Miru",meaning:"Melihat",category:"verbs"},
+  {jp:"きく",romaji:"Kiku",meaning:"Mendengar / Bertanya",category:"verbs"},
+  {jp:"いく",romaji:"Iku",meaning:"Pergi",category:"verbs"},
+  {jp:"くる",romaji:"Kuru",meaning:"Datang",category:"verbs"},
+  {jp:"かう",romaji:"Kau",meaning:"Membeli",category:"verbs"},
+  {jp:"はなす",romaji:"Hanasu",meaning:"Berbicara",category:"verbs"},
+  {jp:"すき",romaji:"Suki",meaning:"Suka",category:"daily"},
+  {jp:"かわいい",romaji:"Kawaii",meaning:"Lucu / Imut",category:"daily"},
+  {jp:"おいしい",romaji:"Oishii",meaning:"Enak",category:"food"},
+  {jp:"たかい",romaji:"Takai",meaning:"Mahal / Tinggi",category:"daily"}
 ];
 
-function getLevel() {
-  let current = LEVELS[0];
-  let next = null;
-
-  for (let i = 0; i < LEVELS.length; i++) {
-    if (state.xp >= LEVELS[i].min) {
-      current = LEVELS[i];
-      next = LEVELS[i + 1] || null;
-    }
-  }
-
-  return { current, next };
-}
-
-function getRank() {
-  return getLevel().current.title;
-}
-
-function addXP(amount, reason = "Aktivitas belajar") {
-  if (!Number.isFinite(amount) || amount <= 0) return;
-
-  state.xp += Math.floor(amount);
-
-  state.activity.unshift({
-    type: "xp",
-    title: reason,
-    amount: Math.floor(amount),
-    date: todayKey()
-  });
-
-  state.activity = state.activity.slice(0, 40);
-
-  saveState();
-  updateDashboard();
-  checkAchievements();
-
-  toast(`+${numberFormat(amount)} XP — ${reason}`, "success");
-}
-
-function updateStreak() {
-  const today = todayKey();
-
-  if (state.lastActive === today) return;
-
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-
-  const y = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
-
-  state.streak = state.lastActive === y ? state.streak + 1 : 1;
-  state.lastActive = today;
-
-  saveState();
-}
-
-function recordAnswer(correct) {
-  state.totalAnswered++;
-
-  if (correct) {
-    state.totalCorrect++;
-  }
-
-  saveState();
-}
-
-function recordLesson(id, title) {
-  if (state.completedLessons.includes(id)) {
-    toast("Materi ini sudah pernah diselesaikan.");
-    return;
-  }
-
-  state.completedLessons.push(id);
-  state.lessons++;
-  updateStreak();
-
-  addXP(25, `Menyelesaikan: ${title}`);
-
-  state.activity.unshift({
-    type: "lesson",
-    title,
-    date: todayKey()
-  });
-
-  saveState();
-  checkMissions();
-  updateDashboard();
-}
-
-
-/* =========================================================
-   4. TOAST & MODAL
-   ========================================================= */
-
-function toast(message, type = "info") {
-  const container = $("#toastContainer");
-  if (!container) {
-    console.log(message);
-    return;
-  }
-
-  const node = el("div", `toast ${type}`);
-  const icon = type === "success" ? "✨" : type === "error" ? "⚠️" : "💬";
-
-  node.textContent = `${icon} ${message}`;
-  container.appendChild(node);
-
-  setTimeout(() => {
-    node.style.opacity = "0";
-    node.style.transform = "translateY(8px)";
-
-    setTimeout(() => node.remove(), 250);
-  }, 3000);
-}
-
-function openModal(title, content) {
-  const overlay = $("#modalOverlay");
-  const box = $("#modalContent");
-
-  if (!overlay || !box) return;
-
-  box.innerHTML = `
-    <h2>${safeText(title)}</h2>
-    ${content}
-  `;
-
-  overlay.classList.add("active");
-  overlay.setAttribute("aria-hidden", "false");
-}
-
-function closeModal() {
-  const overlay = $("#modalOverlay");
-  if (!overlay) return;
-
-  overlay.classList.remove("active");
-  overlay.setAttribute("aria-hidden", "true");
-}
-
-$("#modalClose")?.addEventListener("click", closeModal);
-$("#modalOverlay")?.addEventListener("click", event => {
-  if (event.target.id === "modalOverlay") closeModal();
-});
-
-
-/* =========================================================
-   5. NAVIGATION
-   ========================================================= */
-
-const PAGE_NAMES = {
-  home: "Beranda",
-  academy: "Japanese Academy",
-  arcade: "Arcade",
-  japanlife: "Japan Life",
-  memes: "Meme Dictionary",
-  library: "Library",
-  missions: "Missions",
-  achievements: "Achievements",
-  progress: "Progress",
-  profile: "Profile",
-  settings: "Settings"
-};
-
-function navigate(page) {
-  if (!PAGE_NAMES[page]) return;
-
-  $$(".page").forEach(node => node.classList.remove("active"));
-
-  const target = $(`#page-${page}`);
-  if (target) target.classList.add("active");
-
-  $$("[data-page]").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
-  });
-
-  setText("#pageTitle", PAGE_NAMES[page]);
-  setText("#breadcrumbCurrent", PAGE_NAMES[page]);
-
-  closeSidebar();
-
-  if (page === "progress") renderProgress();
-  if (page === "achievements") renderAchievements();
-  if (page === "missions") renderMissions();
-  if (page === "profile") renderProfile();
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-document.addEventListener("click", event => {
-  const nav = event.target.closest("[data-page]");
-  if (nav) {
-    navigate(nav.dataset.page);
-    return;
-  }
-
-  const shortcut = event.target.closest("[data-go]");
-  if (shortcut) {
-    navigate(shortcut.dataset.go);
-  }
-});
-
-
-/* =========================================================
-   6. MOBILE SIDEBAR
-   ========================================================= */
-
-const sidebar = $("#sidebar");
-const sidebarOverlay = $("#sidebarOverlay");
-
-function openSidebar() {
-  sidebar?.classList.add("open");
-  sidebarOverlay?.classList.add("active");
-}
-
-function closeSidebar() {
-  sidebar?.classList.remove("open");
-  sidebarOverlay?.classList.remove("active");
-}
-
-$("#menuToggle")?.addEventListener("click", openSidebar);
-$("#sidebarClose")?.addEventListener("click", closeSidebar);
-sidebarOverlay?.addEventListener("click", closeSidebar);
-
-
-/* =========================================================
-   7. THEME SYSTEM
-   ========================================================= */
-
-const THEMES = {
-  midnight: ["#a78bfa", "#f0abfc", "#171b25"],
-  sakura: ["#f472b6", "#fda4af", "#211821"],
-  matcha: ["#86c98b", "#d4dca2", "#18221b"],
-  ocean: ["#60a5fa", "#67e8f9", "#17212d"],
-  lavender: ["#c084fc", "#f0abfc", "#211a2a"],
-  sunset: ["#fb923c", "#fda4af", "#261c19"]
-};
-
-function applyTheme(theme) {
-  if (!THEMES[theme]) theme = "midnight";
-
-  state.theme = theme;
-  document.documentElement.dataset.theme = theme;
-
-  $$("[data-theme]").forEach(button => {
-    button.classList.toggle("active", button.dataset.theme === theme);
-  });
-
-  saveState();
-}
-
-$$("[data-theme]").forEach(button => {
-  button.addEventListener("click", () => {
-    applyTheme(button.dataset.theme);
-    toast(`Tema ${button.dataset.theme} diaktifkan!`, "success");
-  });
-});
-
-$("#themeToggle")?.addEventListener("click", () => {
-  const keys = Object.keys(THEMES);
-  const index = keys.indexOf(state.theme);
-  applyTheme(keys[(index + 1) % keys.length]);
-});
-
-
-/* =========================================================
-   8. PROFILE
-   ========================================================= */
-
-const AVATARS = ["🍡", "🐱", "🐸", "🦊", "🐼", "🐻", "🐰", "🍙", "🦝", "👾", "🐣", "🌸"];
-
-function renderProfile() {
-  setText("#profileDisplayName", state.name);
-  setText("#profileDisplayRank", getRank());
-  setText("#profileXP", numberFormat(state.xp));
-  setText("#profileLessons", numberFormat(state.lessons));
-  setText("#profileStreak", numberFormat(state.streak));
-
-  const avatar = $("#profileAvatarLarge");
-  if (avatar) avatar.textContent = state.avatar;
-
-  const nameInput = $("#nameInput");
-  if (nameInput && document.activeElement !== nameInput) {
-    nameInput.value = state.name;
-  }
-
-  const picker = $("#avatarPicker");
-  if (picker) {
-    picker.innerHTML = AVATARS.map(avatar => `
-      <button class="avatar-option ${state.avatar === avatar ? "selected" : ""}"
-        data-avatar="${avatar}" type="button">${avatar}</button>
-    `).join("");
-  }
-}
-
-function updateIdentity() {
-  setText("#userName", state.name);
-  setText("#userRank", getRank());
-
-  const avatar = $("#userAvatar");
-  if (avatar) avatar.textContent = state.avatar;
-
-  renderProfile();
-}
-
-$("#avatarPicker")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-avatar]");
-  if (!button) return;
-
-  state.avatar = button.dataset.avatar;
-  saveState();
-  updateIdentity();
-});
-
-$("#saveProfile")?.addEventListener("click", () => {
-  const input = $("#nameInput");
-  const name = input?.value.trim();
-
-  if (!name) {
-    toast("Nama tidak boleh kosong.", "error");
-    return;
-  }
-
-  state.name = name.slice(0, 24);
-  saveState();
-  updateIdentity();
-  toast("Profil berhasil diperbarui!", "success");
-});
-
-
-/* =========================================================
-   9. SPEECH SYSTEM
-   ========================================================= */
-
-function speakJapanese(text) {
-  if (!state.preferences.speech) {
-    toast("Fitur suara sedang dinonaktifkan.");
-    return;
-  }
-
-  if (!("speechSynthesis" in window)) {
-    toast("Browser ini belum mendukung text-to-speech.", "error");
-    return;
-  }
-
-  speechSynthesis.cancel();
-
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "ja-JP";
-  utterance.rate = 0.85;
-
-  speechSynthesis.speak(utterance);
-}
-
-$("#dailyWordSpeak")?.addEventListener("click", () => {
-  speakJapanese($("#dailyWordCard")?.dataset.word || "こんにちは");
-});
-
-
-/* =========================================================
-   10. KANA DATABASE
-   ========================================================= */
-
-const HIRAGANA = [
+const kanaData = [
   ["あ","a"],["い","i"],["う","u"],["え","e"],["お","o"],
   ["か","ka"],["き","ki"],["く","ku"],["け","ke"],["こ","ko"],
   ["さ","sa"],["し","shi"],["す","su"],["せ","se"],["そ","so"],
@@ -530,22 +61,10 @@ const HIRAGANA = [
   ["ま","ma"],["み","mi"],["む","mu"],["め","me"],["も","mo"],
   ["や","ya"],["ゆ","yu"],["よ","yo"],
   ["ら","ra"],["り","ri"],["る","ru"],["れ","re"],["ろ","ro"],
-  ["わ","wa"],["を","wo"],["ん","n"],
-  ["が","ga"],["ぎ","gi"],["ぐ","gu"],["げ","ge"],["ご","go"],
-  ["ざ","za"],["じ","ji"],["ず","zu"],["ぜ","ze"],["ぞ","zo"],
-  ["だ","da"],["ぢ","ji"],["づ","zu"],["で","de"],["ど","do"],
-  ["ば","ba"],["び","bi"],["ぶ","bu"],["べ","be"],["ぼ","bo"],
-  ["ぱ","pa"],["ぴ","pi"],["ぷ","pu"],["ぺ","pe"],["ぽ","po"],
-  ["きゃ","kya"],["きゅ","kyu"],["きょ","kyo"],
-  ["しゃ","sha"],["しゅ","shu"],["しょ","sho"],
-  ["ちゃ","cha"],["ちゅ","chu"],["ちょ","cho"],
-  ["にゃ","nya"],["にゅ","nyu"],["にょ","nyo"],
-  ["ひゃ","hya"],["ひゅ","hyu"],["ひょ","hyo"],
-  ["みゃ","mya"],["みゅ","myu"],["みょ","myo"],
-  ["りゃ","rya"],["りゅ","ryu"],["りょ","ryo"]
+  ["わ","wa"],["を","wo"],["ん","n"]
 ];
 
-const KATAKANA = [
+const katakanaData = [
   ["ア","a"],["イ","i"],["ウ","u"],["エ","e"],["オ","o"],
   ["カ","ka"],["キ","ki"],["ク","ku"],["ケ","ke"],["コ","ko"],
   ["サ","sa"],["シ","shi"],["ス","su"],["セ","se"],["ソ","so"],
@@ -555,2132 +74,2139 @@ const KATAKANA = [
   ["マ","ma"],["ミ","mi"],["ム","mu"],["メ","me"],["モ","mo"],
   ["ヤ","ya"],["ユ","yu"],["ヨ","yo"],
   ["ラ","ra"],["リ","ri"],["ル","ru"],["レ","re"],["ロ","ro"],
-  ["ワ","wa"],["ヲ","wo"],["ン","n"],
-  ["ガ","ga"],["ギ","gi"],["グ","gu"],["ゲ","ge"],["ゴ","go"],
-  ["ザ","za"],["ジ","ji"],["ズ","zu"],["ゼ","ze"],["ゾ","zo"],
-  ["ダ","da"],["ヂ","ji"],["ヅ","zu"],["デ","de"],["ド","do"],
-  ["バ","ba"],["ビ","bi"],["ブ","bu"],["ベ","be"],["ボ","bo"],
-  ["パ","pa"],["ピ","pi"],["プ","pu"],["ペ","pe"],["ポ","po"],
-  ["キャ","kya"],["キュ","kyu"],["キョ","kyo"],
-  ["シャ","sha"],["シュ","shu"],["ショ","sho"],
-  ["チャ","cha"],["チュ","chu"],["チョ","cho"],
-  ["ニャ","nya"],["ニュ","nyu"],["ニョ","nyo"],
-  ["ヒャ","hya"],["ヒュ","hyu"],["ヒョ","hyo"],
-  ["ミャ","mya"],["ミュ","myu"],["ミョ","myo"],
-  ["リャ","rya"],["リュ","ryu"],["リョ","ryo"]
+  ["ワ","wa"],["ヲ","wo"],["ン","n"]
 ];
 
-let currentKanaType = "hiragana";
-let selectedKana = null;
-
-function renderKana() {
-  const grid = $("#kanaGrid");
-  if (!grid) return;
-
-  const dataset = currentKanaType === "hiragana" ? HIRAGANA : KATAKANA;
-
-  grid.innerHTML = dataset.map(([char, sound]) => `
-    <button class="kana-cell ${selectedKana?.[0] === char ? "selected" : ""}"
-      data-kana-char="${char}" type="button">
-      <strong>${char}</strong>
-      <span>${sound}</span>
-    </button>
-  `).join("");
-
-  renderKanaDetail();
-}
-
-function renderKanaDetail() {
-  const detail = $("#kanaDetail");
-  if (!detail) return;
-
-  if (!selectedKana) {
-    detail.innerHTML = `
-      <div class="kana-large">あ</div>
-      <div><strong>Pilih karakter</strong><p class="muted">Klik salah satu huruf untuk mempelajarinya.</p></div>
-    `;
-    return;
+const sentences = [
+  {
+    chunks:["わたしは","学生です"],
+    answer:"わたしは学生です",
+    translation:"Saya adalah seorang pelajar.",
+    explanation:"Pola A は B です digunakan untuk menyatakan identitas atau kondisi."
+  },
+  {
+    chunks:["ねこが","います"],
+    answer:"ねこがいます",
+    translation:"Ada kucing.",
+    explanation:"います digunakan untuk menyatakan keberadaan makhluk hidup."
+  },
+  {
+    chunks:["みずを","飲みます"],
+    answer:"みずを飲みます",
+    translation:"Saya minum air.",
+    explanation:"Partikel を menandai objek yang dikenai tindakan."
+  },
+  {
+    chunks:["りんごを","食べます"],
+    answer:"りんごを食べます",
+    translation:"Saya makan apel.",
+    explanation:"食べます (tabemasu) berarti makan."
+  },
+  {
+    chunks:["学校へ","行きます"],
+    answer:"学校へ行きます",
+    translation:"Saya pergi ke sekolah.",
+    explanation:"へ menunjukkan arah atau tujuan perjalanan."
+  },
+  {
+    chunks:["これは","本です"],
+    answer:"これは本です",
+    translation:"Ini adalah buku.",
+    explanation:"これ berarti ini. です digunakan dalam pernyataan sopan."
   }
-
-  detail.innerHTML = `
-    <div class="kana-large">${selectedKana[0]}</div>
-    <div>
-      <strong style="font-size:24px">${selectedKana[1]}</strong>
-      <p class="muted">Cara baca karakter ini adalah "${selectedKana[1]}".</p>
-      <button class="secondary-button" id="kanaSpeak" type="button">🔊 Dengarkan</button>
-    </div>
-  `;
-
-  $("#kanaSpeak")?.addEventListener("click", () => speakJapanese(selectedKana[0]));
-}
-
-$$("[data-kana]").forEach(button => {
-  button.addEventListener("click", () => {
-    currentKanaType = button.dataset.kana;
-
-    $$("[data-kana]").forEach(item => {
-      item.classList.toggle("active", item === button);
-    });
-
-    selectedKana = null;
-    renderKana();
-  });
-});
-
-$("#kanaGrid")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-kana-char]");
-  if (!button) return;
-
-  const dataset = currentKanaType === "hiragana" ? HIRAGANA : KATAKANA;
-  selectedKana = dataset.find(item => item[0] === button.dataset.kanaChar);
-
-  renderKana();
-});
-
-$("#kanaRandom")?.addEventListener("click", () => {
-  const dataset = currentKanaType === "hiragana" ? HIRAGANA : KATAKANA;
-  selectedKana = randomItem(dataset);
-  renderKana();
-  toast("Karakter acak dipilih!");
-});
-
-
-/* =========================================================
-   11. KANJI DATABASE
-   ========================================================= */
-
-const KANJI = [
-  ["日","ひ / にち","Matahari, hari","N5","日本 = Jepang"],
-  ["月","つき / げつ","Bulan","N5","月曜日 = Senin"],
-  ["火","ひ / か","Api","N5","火曜日 = Selasa"],
-  ["水","みず / すい","Air","N5","水曜日 = Rabu"],
-  ["木","き / もく","Pohon, kayu","N5","木曜日 = Kamis"],
-  ["金","かね / きん","Emas, uang","N5","金曜日 = Jumat"],
-  ["土","つち / ど","Tanah","N5","土曜日 = Sabtu"],
-  ["人","ひと / じん","Orang","N5","日本人 = Orang Jepang"],
-  ["大","おお / だい","Besar","N5","大学 = Universitas"],
-  ["小","ちい / しょう","Kecil","N5","小学校 = SD"],
-  ["山","やま / さん","Gunung","N5","富士山 = Gunung Fuji"],
-  ["川","かわ / せん","Sungai","N5","川 = Sungai"],
-  ["田","た / でん","Sawah","N5","田中 = Tanaka"],
-  ["口","くち / こう","Mulut","N5","入口 = Pintu masuk"],
-  ["目","め / もく","Mata","N5","目 = Mata"],
-  ["耳","みみ / じ","Telinga","N5","耳 = Telinga"],
-  ["手","て / しゅ","Tangan","N5","手紙 = Surat"],
-  ["足","あし / そく","Kaki","N5","足 = Kaki"],
-  ["学","まな / がく","Belajar","N5","学生 = Pelajar"],
-  ["校","こう","Sekolah","N5","学校 = Sekolah"],
-  ["先","さき / せん","Sebelumnya","N5","先生 = Guru"],
-  ["生","い / せい","Hidup, lahir","N5","学生 = Pelajar"],
-  ["年","とし / ねん","Tahun","N5","今年 = Tahun ini"],
-  ["時","とき / じ","Waktu, jam","N5","時間 = Waktu"],
-  ["間","あいだ / かん","Interval","N5","時間 = Waktu"],
-  ["行","い / こう","Pergi","N5","銀行 = Bank"],
-  ["来","く / らい","Datang","N5","来年 = Tahun depan"],
-  ["食","た / しょく","Makan","N5","食べる = Makan"],
-  ["飲","の / いん","Minum","N5","飲む = Minum"],
-  ["見","み / けん","Melihat","N5","見る = Melihat"],
-  ["読","よ / どく","Membaca","N5","読む = Membaca"],
-  ["書","か / しょ","Menulis","N5","書く = Menulis"],
-  ["話","はな / わ","Berbicara","N5","話す = Berbicara"],
-  ["聞","き / ぶん","Mendengar","N5","聞く = Mendengar"],
-  ["買","か / ばい","Membeli","N5","買う = Membeli"],
-  ["新","あたら / しん","Baru","N4","新しい = Baru"],
-  ["古","ふる / こ","Lama","N4","古い = Tua"],
-  ["高","たか / こう","Tinggi, mahal","N4","高い = Tinggi"],
-  ["安","やす / あん","Murah, aman","N4","安い = Murah"],
-  ["多","おお / た","Banyak","N4","多い = Banyak"],
-  ["少","すく / しょう","Sedikit","N4","少ない = Sedikit"],
-  ["強","つよ / きょう","Kuat","N4","強い = Kuat"],
-  ["弱","よわ / じゃく","Lemah","N4","弱い = Lemah"],
-  ["電","でん","Listrik","N4","電気 = Listrik"],
-  ["車","くるま / しゃ","Mobil","N4","電車 = Kereta"],
-  ["駅","えき","Stasiun","N4","駅 = Stasiun"],
-  ["道","みち / どう","Jalan","N4","道路 = Jalan raya"],
-  ["病","やまい / びょう","Sakit","N4","病院 = Rumah sakit"],
-  ["院","いん","Institusi","N4","病院 = Rumah sakit"],
-  ["旅","たび / りょ","Perjalanan","N3","旅行 = Perjalanan"],
-  ["世","よ / せい","Dunia, generasi","N3","世界 = Dunia"],
-  ["界","かい","Dunia, batas","N3","世界 = Dunia"],
-  ["経","へ / けい","Melalui, pengalaman","N3","経験 = Pengalaman"],
-  ["験","けん","Pengujian","N3","経験 = Pengalaman"]
 ];
 
-function renderKanji(filter = "all") {
-  const grid = $("#kanjiGrid");
-  if (!grid) return;
-
-  const data = filter === "all" ? KANJI : KANJI.filter(item => item[3] === filter);
-
-  grid.innerHTML = data.map((item, index) => `
-    <button class="kanji-card" data-kanji-index="${KANJI.indexOf(item)}" type="button">
-      <div style="font-family:'Noto Sans JP';font-size:38px;color:var(--primary-2)">${item[0]}</div>
-      <strong>${item[2]}</strong>
-      <p>${item[1]}</p>
-      <span class="tag">${item[3]}</span>
-    </button>
-  `).join("");
-}
-
-$$("[data-kanji-level]").forEach(button => {
-  button.addEventListener("click", () => {
-    $$("[data-kanji-level]").forEach(item => item.classList.remove("active"));
-    button.classList.add("active");
-    renderKanji(button.dataset.kanjiLevel);
-  });
-});
-
-$("#kanjiGrid")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-kanji-index]");
-  if (!button) return;
-
-  const item = KANJI[Number(button.dataset.kanjiIndex)];
-  if (!item) return;
-
-  openModal(`Kanji ${item[0]}`, `
-    <div style="text-align:center">
-      <div style="font-family:'Noto Sans JP';font-size:85px;color:var(--primary-2)">${item[0]}</div>
-      <h3>${item[2]}</h3>
-      <p>On/Kun reading: <strong>${item[1]}</strong></p>
-      <p>Contoh penggunaan: <strong>${item[4]}</strong></p>
-      <span class="tag">${item[3]}</span>
-    </div>
-  `);
-});
-
-
-/* =========================================================
-   12. GRAMMAR DATABASE
-   ========================================================= */
-
-const GRAMMAR = [
-  ["です","desu","Adalah / merupakan","N5","私は学生です。","Saya adalah pelajar.","Digunakan untuk mengakhiri kalimat sopan."],
-  ["は","wa","Penanda topik","N5","私はレパルです。","Saya Repal.","Ditulis は, dibaca wa ketika menjadi partikel topik."],
-  ["が","ga","Penanda subjek","N5","猫がいます。","Ada kucing.","Menandai subjek atau informasi yang ditekankan."],
-  ["を","o","Penanda objek","N5","水を飲みます。","Saya minum air.","Objek langsung dari tindakan."],
-  ["に","ni","Tujuan / waktu / lokasi keberadaan","N5","学校に行きます。","Pergi ke sekolah.","Maknanya bergantung konteks kalimat."],
-  ["で","de","Tempat berlangsungnya aksi","N5","学校で勉強します。","Belajar di sekolah.","Menunjukkan lokasi suatu aktivitas."],
-  ["の","no","Kepemilikan / penghubung kata benda","N5","私の本です。","Ini buku saya.","Mirip kata 'milik' atau penghubung nomina."],
-  ["も","mo","Juga","N5","私も学生です。","Saya juga pelajar.","Menggantikan fungsi は dalam konteks tertentu."],
-  ["と","to","Dan / bersama","N5","友達と行きます。","Pergi bersama teman.","Menghubungkan kata benda."],
-  ["ません","masen","Bentuk negatif sopan","N5","食べません。","Tidak makan.","Negasi bentuk sopan."],
-  ["ました","mashita","Bentuk lampau sopan","N5","食べました。","Sudah makan.","Menandai tindakan lampau."],
-  ["たい","tai","Ingin melakukan","N5","日本へ行きたいです。","Ingin pergi ke Jepang.","Ditempelkan pada bentuk masu tanpa masu."],
-  ["から","kara","Dari / karena","N5","九時からです。","Mulai dari jam sembilan.","Dapat menunjukkan asal atau alasan."],
-  ["まで","made","Sampai","N5","五時まで勉強します。","Belajar sampai jam lima.","Menandai batas waktu atau tempat."],
-  ["より","yori","Lebih daripada","N4","犬より猫が好きです。","Lebih suka kucing daripada anjing.","Digunakan dalam perbandingan."],
-  ["ながら","nagara","Sambil","N4","音楽を聞きながら勉強します。","Belajar sambil mendengarkan musik.","Dua kegiatan dilakukan bersamaan."],
-  ["と思います","to omoimasu","Saya pikir","N4","いいと思います。","Saya pikir itu bagus.","Menyampaikan pendapat."],
-  ["たことがある","ta koto ga aru","Pernah melakukan","N4","日本へ行ったことがあります。","Pernah pergi ke Jepang.","Pengalaman yang pernah dialami."],
-  ["なければならない","nakereba naranai","Harus","N4","勉強しなければなりません。","Harus belajar.","Menyatakan kewajiban."],
-  ["てもいい","temo ii","Boleh","N4","入ってもいいです。","Boleh masuk.","Meminta atau memberi izin."],
-  ["てはいけない","te wa ikenai","Tidak boleh","N4","ここで食べてはいけません。","Tidak boleh makan di sini.","Larangan."],
-  ["そうです","sou desu","Sepertinya / katanya","N4","雨が降りそうです。","Sepertinya akan hujan.","Makna berbeda tergantung bentuk dan konteks."],
-  ["ば","ba","Jika","N3","時間があれば行きます。","Jika ada waktu, saya akan pergi.","Bentuk pengandaian."],
-  ["のに","noni","Padahal / meskipun","N3","勉強したのに忘れました。","Padahal sudah belajar, tetapi lupa.","Menunjukkan kontras atau hasil tak terduga."],
-  ["ために","tame ni","Demi / untuk","N3","日本語を学ぶために勉強します。","Belajar demi mempelajari bahasa Jepang.","Menjelaskan tujuan atau sebab."]
+const quizQuestions = [
+  {
+    q:"Apa arti ありがとう?",
+    options:["Selamat pagi","Terima kasih","Selamat malam","Permisi"],
+    answer:1,
+    explain:"ありがとう (Arigatou) adalah ungkapan terima kasih."
+  },
+  {
+    q:"Huruf ね dibaca...",
+    options:["Ne","Nu","No","Na"],
+    answer:0,
+    explain:"ね dibaca ne."
+  },
+  {
+    q:"Apa arti 猫 (neko)?",
+    options:["Anjing","Burung","Kucing","Ikan"],
+    answer:2,
+    explain:"猫 dibaca neko, artinya kucing."
+  },
+  {
+    q:"Bahasa Jepang untuk air adalah...",
+    options:["Mizu","Gohan","Sakana","Niku"],
+    answer:0,
+    explain:"水 (mizu) berarti air."
+  },
+  {
+    q:"Apa fungsi partikel を?",
+    options:["Menandai topik","Menandai objek","Menandai tempat","Menandai waktu"],
+    answer:1,
+    explain:"を (o) umumnya menandai objek langsung."
+  },
+  {
+    q:"おはよう berarti...",
+    options:["Selamat pagi","Selamat malam","Terima kasih","Sampai jumpa"],
+    answer:0,
+    explain:"おはよう (Ohayou) adalah sapaan pagi."
+  },
+  {
+    q:"Apa arti 先生 (sensei)?",
+    options:["Murid","Teman","Guru","Dokter"],
+    answer:2,
+    explain:"先生 (sensei) adalah sebutan untuk guru atau orang yang dihormati dalam profesinya."
+  },
+  {
+    q:"Kata kerja 食べる berarti...",
+    options:["Minum","Makan","Pergi","Membeli"],
+    answer:1,
+    explain:"食べる (taberu) berarti makan."
+  },
+  {
+    q:"Katakana biasanya digunakan untuk...",
+    options:["Kata serapan","Hanya nama hewan","Angka saja","Tanda baca"],
+    answer:0,
+    explain:"Katakana sering dipakai untuk kata serapan dari bahasa asing."
+  },
+  {
+    q:"Apa arti かわいい?",
+    options:["Panas","Mahal","Lucu","Besar"],
+    answer:2,
+    explain:"かわいい (kawaii) berarti lucu atau imut."
+  }
 ];
 
-function renderGrammar(query = "") {
-  const grid = $("#grammarList");
-  if (!grid) return;
-
-  const q = query.toLowerCase();
-
-  const filtered = GRAMMAR.filter(item =>
-    item.join(" ").toLowerCase().includes(q)
-  );
-
-  grid.innerHTML = filtered.length ? filtered.map((item, index) => `
-    <article class="grammar-card">
-      <span class="tag">${item[3]}</span>
-      <h3>${item[0]} <span class="muted" style="font-size:11px">(${item[1]})</span></h3>
-      <strong>${item[2]}</strong>
-      <p style="font-family:'Noto Sans JP';font-size:16px">${item[4]}</p>
-      <p>${item[5]}</p>
-      <p class="muted">${item[6]}</p>
-      <button class="text-button" data-grammar-index="${GRAMMAR.indexOf(item)}">Pelajari →</button>
-    </article>
-  `).join("") : `<div class="empty-state"><div class="empty-icon">🔎</div><strong>Materi tidak ditemukan</strong><p>Coba kata pencarian lain.</p></div>`;
-}
-
-$("#grammarSearch")?.addEventListener("input", event => {
-  renderGrammar(event.target.value);
-});
-
-$("#grammarList")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-grammar-index]");
-  if (!button) return;
-
-  const item = GRAMMAR[Number(button.dataset.grammarIndex)];
-  if (!item) return;
-
-  openModal(item[0], `
-    <span class="tag">${item[3]}</span>
-    <h3>${item[2]}</h3>
-    <p>${item[6]}</p>
-    <hr class="divider">
-    <p style="font-family:'Noto Sans JP';font-size:22px">${item[4]}</p>
-    <strong>${item[5]}</strong>
-    <p class="muted">Romaji: ${item[1]}</p>
-    <button class="primary-button" data-speak="${item[4]}">🔊 Dengarkan</button>
-  `);
-});
-
-
-/* =========================================================
-   13. VOCABULARY DATABASE
-   ========================================================= */
-
-const VOCABULARY = [
-  ["こんにちは","konnichiwa","Halo / selamat siang","greetings","N5"],
-  ["おはよう","ohayou","Selamat pagi","greetings","N5"],
-  ["こんばんは","konbanwa","Selamat malam","greetings","N5"],
-  ["ありがとう","arigatou","Terima kasih","greetings","N5"],
-  ["すみません","sumimasen","Permisi / maaf","greetings","N5"],
-  ["さようなら","sayounara","Selamat tinggal","greetings","N5"],
-  ["はい","hai","Ya","greetings","N5"],
-  ["いいえ","iie","Tidak","greetings","N5"],
-  ["学生","gakusei","Pelajar / mahasiswa","people","N5"],
-  ["先生","sensei","Guru","people","N5"],
-  ["友達","tomodachi","Teman","people","N5"],
-  ["家族","kazoku","Keluarga","people","N5"],
-  ["私","watashi","Saya","people","N5"],
-  ["猫","neko","Kucing","animals","N5"],
-  ["犬","inu","Anjing","animals","N5"],
-  ["鳥","tori","Burung","animals","N5"],
-  ["水","mizu","Air","food","N5"],
-  ["ご飯","gohan","Nasi / makanan","food","N5"],
-  ["パン","pan","Roti","food","N5"],
-  ["寿司","sushi","Sushi","food","N5"],
-  ["お茶","ocha","Teh","food","N5"],
-  ["学校","gakkou","Sekolah","places","N5"],
-  ["駅","eki","Stasiun","places","N5"],
-  ["病院","byouin","Rumah sakit","places","N5"],
-  ["店","mise","Toko","places","N5"],
-  ["日本","nihon","Jepang","places","N5"],
-  ["今日","kyou","Hari ini","time","N5"],
-  ["明日","ashita","Besok","time","N5"],
-  ["昨日","kinou","Kemarin","time","N5"],
-  ["今","ima","Sekarang","time","N5"],
-  ["時間","jikan","Waktu","time","N5"],
-  ["食べる","taberu","Makan","verbs","N5"],
-  ["飲む","nomu","Minum","verbs","N5"],
-  ["行く","iku","Pergi","verbs","N5"],
-  ["来る","kuru","Datang","verbs","N5"],
-  ["見る","miru","Melihat","verbs","N5"],
-  ["聞く","kiku","Mendengar / bertanya","verbs","N5"],
-  ["読む","yomu","Membaca","verbs","N5"],
-  ["書く","kaku","Menulis","verbs","N5"],
-  ["話す","hanasu","Berbicara","verbs","N5"],
-  ["買う","kau","Membeli","verbs","N5"],
-  ["大きい","ookii","Besar","adjectives","N5"],
-  ["小さい","chiisai","Kecil","adjectives","N5"],
-  ["新しい","atarashii","Baru","adjectives","N5"],
-  ["古い","furui","Lama / tua","adjectives","N5"],
-  ["おいしい","oishii","Enak","adjectives","N5"],
-  ["楽しい","tanoshii","Menyenangkan","adjectives","N5"],
-  ["かわいい","kawaii","Lucu / imut","adjectives","N5"],
-  ["難しい","muzukashii","Sulit","adjectives","N5"],
-  ["簡単","kantan","Mudah / sederhana","adjectives","N5"]
+const flashcards = [
+  ...vocabulary.slice(0,20).map(v => ({
+    front:v.jp,
+    back:v.meaning,
+    extra:v.romaji
+  }))
 ];
 
-const VOCAB_CATEGORIES = {
-  all: "Semua",
-  greetings: "Salam",
-  people: "Orang",
-  animals: "Hewan",
-  food: "Makanan",
-  places: "Tempat",
-  time: "Waktu",
-  verbs: "Kata kerja",
-  adjectives: "Sifat"
+const lessons = {
+  hiragana: {
+    title:"Hiragana",
+    subtitle:"Mengenal alfabet dasar Jepang",
+    intro:"Hiragana adalah salah satu sistem penulisan utama bahasa Jepang. Biasanya digunakan untuk kata asli Jepang, akhiran kata, dan unsur tata bahasa.",
+    points:[
+      ["あ","a"],["い","i"],["う","u"],["え","e"],["お","o"],
+      ["か","ka"],["き","ki"],["く","ku"],["け","ke"],["こ","ko"],
+      ["さ","sa"],["し","shi"],["す","su"],["せ","se"],["そ","so"],
+      ["た","ta"],["ち","chi"],["つ","tsu"],["て","te"],["と","to"],
+      ["な","na"],["に","ni"],["ぬ","nu"],["ね","ne"],["の","no"]
+    ],
+    tip:"Mulailah dengan menghafal lima vokal: あ、い、う、え、お."
+  },
+  katakana: {
+    title:"Katakana",
+    subtitle:"Mengenal karakter kata serapan",
+    intro:"Katakana sering digunakan untuk menulis kata serapan, nama asing, efek suara, dan penekanan kata.",
+    points:[
+      ["ア","a"],["イ","i"],["ウ","u"],["エ","e"],["オ","o"],
+      ["カ","ka"],["キ","ki"],["ク","ku"],["ケ","ke"],["コ","ko"],
+      ["サ","sa"],["シ","shi"],["ス","su"],["セ","se"],["ソ","so"],
+      ["タ","ta"],["チ","chi"],["ツ","tsu"],["テ","te"],["ト","to"],
+      ["ナ","na"],["ニ","ni"],["ヌ","nu"],["ネ","ne"],["ノ","no"]
+    ],
+    tip:"Contoh: コーヒー (koohii) berarti kopi."
+  },
+  kanji: {
+    title:"Kanji",
+    subtitle:"Karakter yang membawa makna",
+    intro:"Kanji berasal dari karakter Tionghoa dan digunakan bersama Hiragana serta Katakana. Satu karakter dapat memiliki beberapa cara baca.",
+    points:[
+      ["日","Hari / Matahari"],
+      ["月","Bulan"],
+      ["火","Api"],
+      ["水","Air"],
+      ["木","Pohon"],
+      ["金","Emas / Uang"],
+      ["土","Tanah"],
+      ["山","Gunung"],
+      ["川","Sungai"],
+      ["人","Orang"]
+    ],
+    tip:"日 dapat dibaca hi atau nichi tergantung kata dan konteks."
+  },
+  vocabulary: {
+    title:"Vocabulary",
+    subtitle:"Kosakata sehari-hari",
+    intro:"Kosakata adalah fondasi komunikasi. Belajar kata melalui konteks akan membantu kamu mengingatnya lebih mudah.",
+    points:vocabulary.slice(0,18).map(v=>[v.jp,v.romaji+" — "+v.meaning]),
+    tip:"Coba buat satu kalimat sederhana menggunakan kosakata baru."
+  },
+  grammar: {
+    title:"Grammar",
+    subtitle:"Menyusun kalimat bahasa Jepang",
+    intro:"Tata bahasa Jepang memiliki pola yang berbeda dari bahasa Indonesia. Partikel membantu menunjukkan hubungan antarbagian kalimat.",
+    points:[
+      ["は","Penanda topik"],
+      ["が","Penanda subjek"],
+      ["を","Penanda objek"],
+      ["に","Tujuan / waktu / lokasi"],
+      ["で","Tempat berlangsungnya aktivitas"],
+      ["の","Kepemilikan atau hubungan"],
+      ["です","Pernyataan sopan"],
+      ["ます","Bentuk sopan kata kerja"]
+    ],
+    tip:"Contoh: わたしは学生です。Artinya: Saya adalah pelajar."
+  },
+  conversation: {
+    title:"Conversation",
+    subtitle:"Percakapan sederhana",
+    intro:"Mulailah dari ungkapan yang sering digunakan dalam kehidupan sehari-hari.",
+    points:[
+      ["はじめまして","Salam kenal"],
+      ["お名前は？","Siapa nama Anda?"],
+      ["わたしは...です","Nama saya ..."],
+      ["よろしくお願いします","Senang berkenalan / Mohon bantuannya"],
+      ["元気ですか","Apa kabar?"],
+      ["元気です","Saya baik-baik saja"],
+      ["ありがとうございます","Terima kasih (sopan)"],
+      ["またね","Sampai jumpa"]
+    ],
+    tip:"Gunakan bentuk sopan ketika berbicara dengan orang yang baru dikenal."
+  }
 };
 
-function renderVocabulary(query = "", category = "all") {
-  const grid = $("#vocabularyGrid");
-  if (!grid) return;
-
-  const q = query.toLowerCase();
-
-  const data = VOCABULARY.filter(item => {
-    const matchesQuery = item.join(" ").toLowerCase().includes(q);
-    const matchesCategory = category === "all" || item[3] === category;
-    return matchesQuery && matchesCategory;
-  });
-
-  grid.innerHTML = data.length ? data.map(item => `
-    <button class="vocab-card" data-vocab="${VOCABULARY.indexOf(item)}" type="button">
-      <span class="tag">${item[4]}</span>
-      <h3 style="font-family:'Noto Sans JP';font-size:25px">${item[0]}</h3>
-      <p>${item[1]}</p>
-      <strong>${item[2]}</strong>
-      <p>${VOCAB_CATEGORIES[item[3]]}</p>
-    </button>
-  `).join("") : `<div class="empty-state"><div class="empty-icon">🍙</div><strong>Kosakata tidak ditemukan</strong><p>Coba pencarian lain.</p></div>`;
-}
-
-$("#vocabSearch")?.addEventListener("input", event => {
-  renderVocabulary(event.target.value, $("#vocabCategory")?.value || "all");
-});
-
-$("#vocabCategory")?.addEventListener("change", event => {
-  renderVocabulary($("#vocabSearch")?.value || "", event.target.value);
-});
-
-$("#vocabularyGrid")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-vocab]");
-  if (!button) return;
-
-  const item = VOCABULARY[Number(button.dataset.vocab)];
-  if (!item) return;
-
-  openModal(item[0], `
-    <div style="text-align:center">
-      <div style="font-family:'Noto Sans JP';font-size:55px;color:var(--primary-2)">${item[0]}</div>
-      <h3>${item[2]}</h3>
-      <p>Romaji: ${item[1]}</p>
-      <span class="tag">${item[4]}</span>
-      <p><button class="primary-button" data-speak="${item[0]}">🔊 Dengarkan</button></p>
-    </div>
-  `);
-});
-
-
-/* =========================================================
-   14. ACADEMY TABS
-   ========================================================= */
-
-function academyTab(tab) {
-  $$("[data-academy-tab]").forEach(button => {
-    button.classList.toggle("active", button.dataset.academyTab === tab);
-  });
-
-  $$(".academy-tab-content").forEach(content => {
-    content.classList.toggle("active", content.id === `academy-${tab}`);
-  });
-}
-
-$$("[data-academy-tab]").forEach(button => {
-  button.addEventListener("click", () => academyTab(button.dataset.academyTab));
-});
-
-
-/* =========================================================
-   15. LESSON PATH
-   ========================================================= */
-
-const LESSONS = [
-  { id: "n5-01", level: "N5", icon: "あ", title: "Mengenal Hiragana", desc: "Mengenal sistem tulisan dasar Jepang.", type: "Kana" },
-  { id: "n5-02", level: "N5", icon: "ア", title: "Mengenal Katakana", desc: "Belajar menulis kata serapan.", type: "Kana" },
-  { id: "n5-03", level: "N5", icon: "👋", title: "Salam dan Perkenalan", desc: "Ungkapan dasar saat bertemu orang.", type: "Conversation" },
-  { id: "n5-04", level: "N5", icon: "📌", title: "Partikel は dan の", desc: "Membentuk kalimat sederhana.", type: "Grammar" },
-  { id: "n5-05", level: "N5", icon: "🔢", title: "Angka dan Waktu", desc: "Mengenal angka dan menyebut jam.", type: "Vocabulary" },
-  { id: "n5-06", level: "N5", icon: "🍙", title: "Makanan dan Minuman", desc: "Kosakata seputar makanan.", type: "Vocabulary" },
-  { id: "n5-07", level: "N5", icon: "🚶", title: "Kata Kerja Dasar", desc: "Mengenal aktivitas sehari-hari.", type: "Grammar" },
-  { id: "n5-08", level: "N5", icon: "🏫", title: "Lokasi dan Arah", desc: "Menggunakan partikel tempat.", type: "Grammar" },
-  { id: "n5-09", level: "N5", icon: "📝", title: "Bentuk Masu", desc: "Membuat kalimat sopan.", type: "Grammar" },
-  { id: "n5-10", level: "N5", icon: "💬", title: "Percakapan Sederhana", desc: "Latihan komunikasi dasar.", type: "Conversation" },
-
-  { id: "n4-01", level: "N4", icon: "🔄", title: "Bentuk Te", desc: "Menghubungkan tindakan.", type: "Grammar" },
-  { id: "n4-02", level: "N4", icon: "⏳", title: "Bentuk Lampau", desc: "Menceritakan kejadian masa lalu.", type: "Grammar" },
-  { id: "n4-03", level: "N4", icon: "🎯", title: "Keinginan dan Tujuan", desc: "Mengungkapkan keinginan.", type: "Grammar" },
-  { id: "n4-04", level: "N4", icon: "🗣️", title: "Menyampaikan Pendapat", desc: "Menyatakan opini sederhana.", type: "Conversation" },
-  { id: "n4-05", level: "N4", icon: "📖", title: "Kanji Dasar Lanjutan", desc: "Memperluas pengenalan kanji.", type: "Kanji" },
-
-  { id: "n3-01", level: "N3", icon: "🧩", title: "Kalimat Kompleks", desc: "Menggabungkan beberapa klausa.", type: "Grammar" },
-  { id: "n3-02", level: "N3", icon: "📰", title: "Bahasa dalam Konteks", desc: "Membaca kalimat lebih panjang.", type: "Reading" },
-  { id: "n3-03", level: "N3", icon: "🧠", title: "Ekspresi dan Nuansa", desc: "Mengenal ungkapan lebih alami.", type: "Vocabulary" },
-
-  { id: "n2-01", level: "N2", icon: "📚", title: "Tata Bahasa Menengah", desc: "Mempelajari struktur kompleks.", type: "Grammar" },
-  { id: "n2-02", level: "N2", icon: "📰", title: "Membaca Teks Panjang", desc: "Latihan memahami teks.", type: "Reading" },
-
-  { id: "n1-01", level: "N1", icon: "🏯", title: "Ekspresi Tingkat Lanjut", desc: "Mengenal ungkapan formal dan abstrak.", type: "Grammar" },
-  { id: "n1-02", level: "N1", icon: "🎓", title: "Analisis Teks Kompleks", desc: "Latihan membaca tingkat lanjut.", type: "Reading" }
-];
-
-let selectedLessonLevel = "N5";
-
-function renderLevels() {
-  const grid = $("#levelGrid");
-  if (!grid) return;
-
-  const levels = [
-    ["N5", "Pemula", "Fondasi bahasa Jepang"],
-    ["N4", "Dasar Lanjutan", "Mulai membangun kalimat"],
-    ["N3", "Menengah", "Bahasa dalam konteks"],
-    ["N2", "Menengah Atas", "Struktur dan teks kompleks"],
-    ["N1", "Lanjutan", "Nuansa dan ekspresi tingkat tinggi"]
-  ];
-
-  grid.innerHTML = levels.map(([level, name, desc]) => {
-    const total = LESSONS.filter(item => item.level === level).length;
-    const done = LESSONS.filter(item => item.level === level && state.completedLessons.includes(item.id)).length;
-
-    return `
-      <button class="level-card ${selectedLessonLevel === level ? "selected" : ""}" data-level="${level}" type="button">
-        <div class="level-number">${level}</div>
-        <h3>${name}</h3>
-        <p>${desc}</p>
-        <p>${done}/${total} materi selesai</p>
-      </button>
-    `;
-  }).join("");
-
-  renderLessons();
-}
-
-function renderLessons() {
-  const grid = $("#lessonGrid");
-  if (!grid) return;
-
-  const items = LESSONS.filter(item => item.level === selectedLessonLevel);
-
-  grid.innerHTML = items.map(item => {
-    const completed = state.completedLessons.includes(item.id);
-
-    return `
-      <article class="lesson-card ${completed ? "completed" : ""}" data-lesson="${item.id}">
-        <div class="lesson-icon">${item.icon}</div>
-        <span class="tag">${item.level} · ${item.type}</span>
-        <h3>${item.title}</h3>
-        <p>${item.desc}</p>
-        <div class="lesson-meta">
-          <span>⭐ 25 XP</span>
-          <span>${completed ? "✓ Selesai" : "Belum dipelajari"}</span>
-        </div>
-        <div class="card-action">${completed ? "Pelajari ulang →" : "Mulai belajar →"}</div>
-      </article>
-    `;
-  }).join("");
-}
-
-$("#levelGrid")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-level]");
-  if (!button) return;
-
-  selectedLessonLevel = button.dataset.level;
-  renderLevels();
-});
-
-$("#lessonGrid")?.addEventListener("click", event => {
-  const card = event.target.closest("[data-lesson]");
-  if (!card) return;
-
-  const lesson = LESSONS.find(item => item.id === card.dataset.lesson);
-  if (!lesson) return;
-
-  openModal(lesson.title, `
-    <span class="tag">${lesson.level} · ${lesson.type}</span>
-    <p>${lesson.desc}</p>
-    <div class="divider"></div>
-    <p>Materi ini merupakan bagian dari jalur belajar Klepon Club. Gunakan bagian Academy untuk memperdalam konsep, contoh, dan latihan yang berkaitan.</p>
-    <button class="primary-button" id="completeLesson" type="button">✓ Tandai selesai (+25 XP)</button>
-  `);
-
-  $("#completeLesson")?.addEventListener("click", () => {
-    recordLesson(lesson.id, lesson.title);
-    closeModal();
-    renderLevels();
-  });
-});
-
-
-/* =========================================================
-   16. LIBRARY
-   ========================================================= */
-
-function getLibraryItems() {
-  return [
-    ...VOCABULARY.map(item => ({
-      title: item[0],
-      subtitle: item[2],
-      category: "vocabulary",
-      icon: "📗",
-      detail: `${item[1]} — ${item[2]}`
-    })),
-    ...GRAMMAR.map(item => ({
-      title: item[0],
-      subtitle: item[2],
-      category: "grammar",
-      icon: "📝",
-      detail: `${item[1]} — ${item[6]}`
-    })),
-    ...KANJI.map(item => ({
-      title: item[0],
-      subtitle: item[2],
-      category: "kanji",
-      icon: "字",
-      detail: `${item[1]} — ${item[4]}`
-    })),
-    ...[
-      ["お辞儀","Ojigi","Tradisi membungkuk sebagai bentuk salam dan penghormatan."],
-      ["温泉","Onsen","Pemandian air panas tradisional Jepang."],
-      ["お弁当","Bento","Bekal makanan yang disiapkan dalam kotak."],
-      ["祭り","Matsuri","Festival tradisional yang diadakan di berbagai daerah."],
-      ["電車","Densha","Kereta listrik yang umum digunakan untuk transportasi."],
-      ["靴","Kutsu","Sepatu. Di banyak rumah Jepang, sepatu dilepas di area genkan."]
-    ].map(item => ({
-      title: item[0],
-      subtitle: item[1],
-      category: "culture",
-      icon: "🗾",
-      detail: item[2]
-    }))
-  ];
-}
-
-let libraryFilter = "all";
-
-function renderLibrary() {
-  const grid = $("#libraryGrid");
-  if (!grid) return;
-
-  const query = ($("#librarySearch")?.value || "").toLowerCase();
-
-  const items = getLibraryItems().filter(item => {
-    const matchesCategory = libraryFilter === "all" || item.category === libraryFilter;
-    const matchesQuery = `${item.title} ${item.subtitle} ${item.detail}`.toLowerCase().includes(query);
-    return matchesCategory && matchesQuery;
-  });
-
-  grid.innerHTML = items.length ? items.map((item, index) => `
-    <button class="library-card" data-library-index="${index}" type="button">
-      <span class="library-category">${item.category}</span>
-      <div class="library-icon">${item.icon}</div>
-      <h3>${item.title}</h3>
-      <p>${item.subtitle}</p>
-    </button>
-  `).join("") : `<div class="empty-state"><div class="empty-icon">📚</div><strong>Belum ada hasil</strong><p>Coba kata pencarian yang lain.</p></div>`;
-
-  grid.dataset.items = JSON.stringify(items);
-}
-
-$("#librarySearch")?.addEventListener("input", renderLibrary);
-
-$$("[data-library]").forEach(button => {
-  button.addEventListener("click", () => {
-    libraryFilter = button.dataset.library;
-
-    $$("[data-library]").forEach(item => item.classList.toggle("active", item === button));
-    renderLibrary();
-  });
-});
-
-$("#libraryGrid")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-library-index]");
-  if (!button) return;
-
-  const items = JSON.parse($("#libraryGrid").dataset.items || "[]");
-  const item = items[Number(button.dataset.libraryIndex)];
-  if (!item) return;
-
-  openModal(item.title, `
-    <span class="tag">${item.category}</span>
-    <h3>${item.subtitle}</h3>
-    <p>${item.detail}</p>
-  `);
-});
-
-
-/* =========================================================
-   17. GAME DATA
-   ========================================================= */
-
-const GAME_INFO = {
-  kana: ["🔤", "Kana Challenge", "Tebak bunyi karakter Jepang."],
-  memory: ["🧠", "Memory Match", "Cocokkan karakter dan romaji."],
-  typing: ["⌨️", "Typing Race", "Ketik romaji secepat mungkin."],
-  sentence: ["🧩", "Sentence Builder", "Susun kata menjadi kalimat."],
-  quiz: ["🎯", "Nihongo Quiz", "Uji pengetahuan bahasa Jepang."],
-  boss: ["👹", "Kanji Boss", "Hadapi tantangan kanji."]
+const scenarios = {
+  konbini:{
+    title:"Konbini Adventure",
+    emoji:"🏪",
+    intro:"Kamu masuk ke minimarket Jepang. Kasir menyambutmu.",
+    steps:[
+      {
+        speaker:"店員 (Kasir)",
+        jp:"いらっしゃいませ！",
+        romaji:"Irasshaimase!",
+        meaning:"Selamat datang!",
+        options:[
+          ["こんにちは","Halo"],
+          ["さようなら","Selamat tinggal"],
+          ["おやすみ","Selamat tidur"]
+        ],
+        correct:0,
+        response:"Kasir tersenyum. Kamu mulai memilih barang."
+      },
+      {
+        speaker:"店員 (Kasir)",
+        jp:"袋は必要ですか？",
+        romaji:"Fukuro wa hitsuyou desu ka?",
+        meaning:"Apakah kamu membutuhkan kantong?",
+        options:[
+          ["はい、お願いします","Ya, tolong."],
+          ["おいしいです","Enak."],
+          ["学生です","Saya pelajar."]
+        ],
+        correct:0,
+        response:"Bagus! Kamu meminta kantong dengan sopan."
+      },
+      {
+        speaker:"店員 (Kasir)",
+        jp:"お会計は500円です。",
+        romaji:"Okaikei wa gohyaku en desu.",
+        meaning:"Total belanja 500 yen.",
+        options:[
+          ["ありがとうございます","Terima kasih."],
+          ["さかなです","Ikan."],
+          ["どこですか","Di mana?"]
+        ],
+        correct:0,
+        response:"Pembayaran selesai. Petualangan minimarket berhasil!"
+      }
+    ]
+  },
+  restaurant:{
+    title:"Restaurant Time",
+    emoji:"🍜",
+    intro:"Kamu masuk ke restoran dan ingin memesan ramen.",
+    steps:[
+      {
+        speaker:"店員 (Pelayan)",
+        jp:"何になさいますか？",
+        romaji:"Nani ni nasaimasu ka?",
+        meaning:"Mau pesan apa?",
+        options:[
+          ["ラーメンをください","Tolong ramen."],
+          ["学校へ行きます","Saya pergi sekolah."],
+          ["猫がいます","Ada kucing."]
+        ],
+        correct:0,
+        response:"Pelayan mencatat pesanan ramenmu."
+      },
+      {
+        speaker:"店員 (Pelayan)",
+        jp:"お飲み物はいかがですか？",
+        romaji:"Onomimono wa ikaga desu ka?",
+        meaning:"Bagaimana dengan minumannya?",
+        options:[
+          ["水をお願いします","Air putih, tolong."],
+          ["本を読みます","Saya membaca buku."],
+          ["おはよう","Selamat pagi."]
+        ],
+        correct:0,
+        response:"Pesanan minuman berhasil ditambahkan."
+      },
+      {
+        speaker:"店員 (Pelayan)",
+        jp:"ありがとうございました！",
+        romaji:"Arigatou gozaimashita!",
+        meaning:"Terima kasih!",
+        options:[
+          ["ごちそうさまでした","Terima kasih atas makanannya."],
+          ["いくらですか","Berapa harganya?"],
+          ["はじめまして","Salam kenal."]
+        ],
+        correct:0,
+        response:"Kamu menyelesaikan makan dengan sopan."
+      }
+    ]
+  },
+  station:{
+    title:"Train Station",
+    emoji:"🚉",
+    intro:"Kamu berada di stasiun dan ingin mencari kereta menuju Tokyo.",
+    steps:[
+      {
+        speaker:"駅員 (Petugas)",
+        jp:"どこへ行きますか？",
+        romaji:"Doko e ikimasu ka?",
+        meaning:"Mau pergi ke mana?",
+        options:[
+          ["東京へ行きます","Saya pergi ke Tokyo."],
+          ["水を飲みます","Saya minum air."],
+          ["本を買います","Saya membeli buku."]
+        ],
+        correct:0,
+        response:"Petugas mulai menunjukkan jalurnya."
+      },
+      {
+        speaker:"駅員 (Petugas)",
+        jp:"切符はいくらですか？",
+        romaji:"Kippu wa ikura desu ka?",
+        meaning:"Berapa harga tiket?",
+        options:[
+          ["500円です","500 yen."],
+          ["猫です","Kucing."],
+          ["おいしいです","Enak."]
+        ],
+        correct:0,
+        response:"Kamu memahami informasi harga tiket."
+      }
+    ]
+  },
+  school:{
+    title:"Japanese School",
+    emoji:"🏫",
+    intro:"Hari pertama sekolah. Kamu bertemu teman baru.",
+    steps:[
+      {
+        speaker:"友達 (Teman)",
+        jp:"お名前は何ですか？",
+        romaji:"Onamae wa nan desu ka?",
+        meaning:"Siapa nama kamu?",
+        options:[
+          ["わたしは学生です","Saya pelajar."],
+          ["わたしは [nama] です","Saya [nama]."],
+          ["みずをください","Tolong air."]
+        ],
+        correct:1,
+        response:"Teman barumu mulai mengenalmu."
+      },
+      {
+        speaker:"友達 (Teman)",
+        jp:"日本語が好きですか？",
+        romaji:"Nihongo ga suki desu ka?",
+        meaning:"Apakah kamu suka bahasa Jepang?",
+        options:[
+          ["はい、好きです","Ya, saya suka."],
+          ["学校へ行きます","Saya pergi sekolah."],
+          ["これは本です","Ini buku."]
+        ],
+        correct:0,
+        response:"Kalian punya minat yang sama!"
+      }
+    ]
+  },
+  hotel:{
+    title:"Hotel Check-in",
+    emoji:"🏨",
+    intro:"Kamu tiba di hotel dan ingin melakukan check-in.",
+    steps:[
+      {
+        speaker:"受付 (Resepsionis)",
+        jp:"ご予約のお名前は？",
+        romaji:"Goyoyaku no onamae wa?",
+        meaning:"Atas nama siapa reservasinya?",
+        options:[
+          ["予約は [nama] です","Reservasi atas nama [nama]."],
+          ["お水をください","Tolong air."],
+          ["さようなら","Selamat tinggal."]
+        ],
+        correct:0,
+        response:"Resepsionis mencari data reservasi."
+      },
+      {
+        speaker:"受付 (Resepsionis)",
+        jp:"パスポートをお願いします。",
+        romaji:"Pasupooto o onegaishimasu.",
+        meaning:"Tolong tunjukkan paspor.",
+        options:[
+          ["はい、どうぞ","Ya, silakan."],
+          ["おいしいです","Enak."],
+          ["猫がいます","Ada kucing."]
+        ],
+        correct:0,
+        response:"Proses check-in selesai."
+      }
+    ]
+  },
+  shopping:{
+    title:"Shopping Street",
+    emoji:"🛍️",
+    intro:"Kamu menemukan toko menarik dan ingin bertanya harga barang.",
+    steps:[
+      {
+        speaker:"店員 (Penjual)",
+        jp:"何をお探しですか？",
+        romaji:"Nani o osagashi desu ka?",
+        meaning:"Apa yang sedang dicari?",
+        options:[
+          ["これを見せてください","Tolong tunjukkan ini."],
+          ["学校へ行きます","Saya pergi sekolah."],
+          ["水を飲みます","Saya minum air."]
+        ],
+        correct:0,
+        response:"Penjual menunjukkan barang yang kamu cari."
+      },
+      {
+        speaker:"店員 (Penjual)",
+        jp:"これは1000円です。",
+        romaji:"Kore wa sen en desu.",
+        meaning:"Ini harganya 1000 yen.",
+        options:[
+          ["ありがとうございます","Terima kasih."],
+          ["おはよう","Selamat pagi."],
+          ["猫です","Kucing."]
+        ],
+        correct:0,
+        response:"Kamu berhasil berbelanja!"
+      }
+    ]
+  }
 };
 
-const QUIZ_QUESTIONS = [
-  { q: "Apa arti ありがとう?", a: "Terima kasih", options: ["Selamat pagi", "Terima kasih", "Permisi", "Sampai jumpa"] },
-  { q: "Bagaimana membaca 猫?", a: "Neko", options: ["Inu", "Tori", "Neko", "Uma"] },
-  { q: "Apa arti 水?", a: "Air", options: ["Api", "Air", "Tanah", "Angin"] },
-  { q: "Apa arti 学生?", a: "Pelajar", options: ["Guru", "Dokter", "Pelajar", "Teman"] },
-  { q: "Bagaimana membaca 日本?", a: "Nihon", options: ["Nihon", "Nipponjin", "Tokyo", "Nihongo"] },
-  { q: "Apa arti おいしい?", a: "Enak", options: ["Sulit", "Enak", "Mahal", "Cepat"] },
-  { q: "Apa arti 先生?", a: "Guru", options: ["Murid", "Guru", "Teman", "Keluarga"] },
-  { q: "Apa arti 明日?", a: "Besok", options: ["Kemarin", "Hari ini", "Besok", "Minggu"] },
-  { q: "Partikel を biasanya menandai apa?", a: "Objek", options: ["Topik", "Objek", "Waktu", "Tempat"] },
-  { q: "Apa arti 電車?", a: "Kereta", options: ["Mobil", "Pesawat", "Kereta", "Sepeda"] }
+const cards = [
+  {id:"first_steps",icon:"🌱",name:"First Steps",description:"Memulai perjalanan Jepang"},
+  {id:"kana_explorer",icon:"あ",name:"Kana Explorer",description:"Menyelesaikan Kana Battle"},
+  {id:"word_collector",icon:"📚",name:"Word Collector",description:"Menyelesaikan Word Match"},
+  {id:"typing_master",icon:"⌨️",name:"Typing Master",description:"Menyelesaikan Typing Dojo"},
+  {id:"grammar_builder",icon:"💬",name:"Grammar Builder",description:"Menyelesaikan Sentence Builder"},
+  {id:"quiz_champion",icon:"🏆",name:"Quiz Champion",description:"Menyelesaikan Knowledge Quiz"},
+  {id:"traveler",icon:"🌸",name:"Japan Traveler",description:"Menyelesaikan simulasi Jepang"},
+  {id:"collector",icon:"🎴",name:"Card Collector",description:"Mengumpulkan kartu pengetahuan"}
 ];
 
-let currentGame = null;
-let gameData = {};
+const achievements = [
+  {id:"first_game",icon:"🎮",name:"First Game!",description:"Selesaikan permainan pertamamu.",test:s=>s.activities>=1},
+  {id:"xp_100",icon:"✨",name:"XP Hunter",description:"Kumpulkan 100 XP.",test:s=>s.xp>=100},
+  {id:"xp_500",icon:"💎",name:"XP Addict",description:"Kumpulkan 500 XP.",test:s=>s.xp>=500},
+  {id:"five_games",icon:"🕹️",name:"Arcade Regular",description:"Selesaikan 5 aktivitas.",test:s=>s.activities>=5},
+  {id:"ten_games",icon:"🔥",name:"Dedicated Learner",description:"Selesaikan 10 aktivitas.",test:s=>s.activities>=10},
+  {id:"level_5",icon:"🌟",name:"Rising Star",description:"Capai level 5.",test:s=>getLevel(s.xp)>=5},
+  {id:"perfect_game",icon:"🎯",name:"Perfectionist",description:"Dapatkan skor sempurna.",test:s=>s.perfectGames>=1},
+  {id:"explorer",icon:"🗾",name:"Japan Explorer",description:"Selesaikan satu simulasi.",test:s=>s.scenarios>=1}
+];
 
-function renderGames() {
-  const grid = $("#gameGrid");
-  if (!grid) return;
 
-  grid.innerHTML = Object.entries(GAME_INFO).map(([id, info]) => `
-    <button class="game-card" data-game="${id}" type="button">
-      <div class="game-emoji">${info[0]}</div>
-      <strong>${info[1]}</strong>
-      <p>${info[2]}</p>
-    </button>
-  `).join("");
-}
+/* =========================================================
+   2. STATE & STORAGE
+   ========================================================= */
 
-function startGame(game) {
-  if (!GAME_INFO[game]) return;
-
-  currentGame = game;
-  gameData = {
-    score: 0,
-    question: 0,
-    total: 5,
-    answered: false,
-    pairs: [],
-    matched: []
+function defaultState(){
+  return {
+    name:"Japanese learner",
+    xp:0,
+    activities:0,
+    streak:0,
+    lastVisit:"",
+    completedGames:{},
+    completedQuests:[],
+    unlockedCards:["first_steps"],
+    achievements:[],
+    perfectGames:0,
+    scenarios:0,
+    sound:true,
+    theme:"default",
+    history:[],
+    flashcardIndex:0
   };
+}
 
-  const stage = $("#gameStage");
-  if (!stage) return;
+function loadState(){
+  try{
+    const raw = localStorage.getItem(DB_KEY);
+    if(!raw) return defaultState();
 
-  stage.scrollIntoView({ behavior: "smooth", block: "start" });
+    const saved = JSON.parse(raw);
+    const base = defaultState();
 
-  switch (game) {
-    case "kana": renderKanaGame(); break;
-    case "memory": renderMemoryGame(); break;
-    case "typing": renderTypingGame(); break;
-    case "sentence": renderSentenceGame(); break;
-    case "quiz": renderQuizGame(); break;
-    case "boss": renderBossGame(); break;
+    return {
+      ...base,
+      ...saved,
+      completedGames:saved.completedGames || {},
+      completedQuests:saved.completedQuests || [],
+      unlockedCards:saved.unlockedCards || ["first_steps"],
+      achievements:saved.achievements || [],
+      history:saved.history || []
+    };
+  }catch(error){
+    console.warn("Could not load saved data:",error);
+    return defaultState();
   }
 }
 
-$("#gameGrid")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-game]");
-  if (button) startGame(button.dataset.game);
-});
+let state = loadState();
 
-function renderGameHeader(title, description) {
-  return `
-    <div class="eyebrow">🎮 KLEPON ARCADE</div>
-    <h2>${title}</h2>
-    <p class="muted">${description}</p>
-    <p class="muted">Skor: <strong id="gameScore">0</strong></p>
-  `;
+function saveState(){
+  try{
+    localStorage.setItem(DB_KEY,JSON.stringify(state));
+  }catch(error){
+    console.warn("Could not save progress:",error);
+    toast("Penyimpanan browser tidak tersedia.");
+  }
 }
 
-function updateGameScore() {
-  setText("#gameScore", gameData.score);
+function todayKey(){
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
 }
 
-function finishGame() {
-  const score = gameData.score;
-  const total = gameData.total;
-  const percentage = Math.round(score / total * 100);
+function yesterdayKey(){
+  const d = new Date();
+  d.setDate(d.getDate()-1);
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
+}
 
-  state.games++;
-  state.gameScores[currentGame] = Math.max(state.gameScores[currentGame] || 0, score);
-  updateStreak();
+function updateStreak(){
+  const today = todayKey();
 
-  const reward = Math.round(10 + percentage / 10);
-  addXP(reward, `Menyelesaikan ${GAME_INFO[currentGame][1]}`);
+  if(state.lastVisit === today) return;
 
-  state.activity.unshift({
-    type: "game",
-    title: GAME_INFO[currentGame][1],
-    amount: score,
-    date: todayKey()
-  });
+  if(state.lastVisit === yesterdayKey()){
+    state.streak += 1;
+  }else{
+    state.streak = 1;
+  }
 
+  state.lastVisit = today;
   saveState();
-  checkMissions();
-  updateDashboard();
-
-  const stage = $("#gameStage");
-  if (stage) {
-    stage.innerHTML = `
-      <div style="text-align:center;padding:25px">
-        <div style="font-size:55px">${percentage >= 80 ? "🏆" : percentage >= 50 ? "✨" : "🍡"}</div>
-        <h2>Permainan selesai!</h2>
-        <p>Kamu mendapatkan ${score} dari ${total} poin.</p>
-        <h2 style="color:var(--primary-2)">+${reward} XP</h2>
-        <p class="muted">${percentage}% akurasi</p>
-        <button class="primary-button" id="restartGame" type="button">Main lagi ↻</button>
-        <button class="secondary-button" id="backGames" type="button">Pilih game lain</button>
-      </div>
-    `;
-  }
 }
 
-$("#gameStage")?.addEventListener("click", event => {
-  if (event.target.closest("#restartGame")) startGame(currentGame);
-  if (event.target.closest("#backGames")) {
-    currentGame = null;
-    $("#gameStage").innerHTML = `<div class="empty-state"><div class="empty-icon">🎮</div><strong>Pilih permainan</strong><p>Enam mini-game menunggumu.</p></div>`;
-  }
-});
-
-
-/* =========================================================
-   18. GAME 1 — KANA CHALLENGE
-   ========================================================= */
-
-function renderKanaGame() {
-  const stage = $("#gameStage");
-  const item = randomItem(HIRAGANA.slice(0, 46));
-
-  const options = shuffle([
-    item[1],
-    ...shuffle(HIRAGANA.filter(x => x[1] !== item[1])).slice(0, 3).map(x => x[1])
-  ]);
-
-  gameData.current = item;
-
-  stage.innerHTML = `
-    ${renderGameHeader("Kana Challenge", "Pilih romaji yang benar untuk karakter berikut.")}
-    <div style="text-align:center;padding:20px">
-      <div style="font-family:'Noto Sans JP';font-size:90px;color:var(--primary-2)">${item[0]}</div>
-      <div class="quiz-options">
-        ${options.map(option => `<button class="quiz-option" data-answer="${option}">${option}</button>`).join("")}
-      </div>
-      <p id="gameFeedback" class="muted"></p>
-      <button class="primary-button hidden" id="nextGameQuestion">Lanjut →</button>
-    </div>
-  `;
-
-  updateGameScore();
-  gameData.answered = false;
+function getLevel(xp){
+  return Math.floor(Math.max(0,xp)/100)+1;
 }
 
-function nextKanaQuestion() {
-  gameData.question++;
+function getRank(level){
+  if(level>=20) return "Japanese Legend";
+  if(level>=15) return "Language Master";
+  if(level>=10) return "Advanced Learner";
+  if(level>=5) return "Rising Learner";
+  if(level>=3) return "Dedicated Student";
+  return "Beginner";
+}
 
-  if (gameData.question >= gameData.total) {
-    finishGame();
-  } else {
-    renderKanaGame();
-  }
+function getLevelProgress(){
+  return state.xp % 100;
 }
 
 
 /* =========================================================
-   19. GAME 2 — MEMORY MATCH
+   3. UTILITIES
    ========================================================= */
 
-function renderMemoryGame() {
-  const stage = $("#gameStage");
+const $ = (selector,root=document) => root.querySelector(selector);
+const $$ = (selector,root=document) => [...root.querySelectorAll(selector)];
 
-  const pairs = shuffle(HIRAGANA.slice(0, 8)).map(item => [
-    { value: item[0], pair: item[1], type: "kana" },
-    { value: item[1], pair: item[0], type: "romaji" }
-  ]).flat();
-
-  gameData.cards = shuffle(pairs);
-  gameData.flipped = [];
-  gameData.matched = [];
-  gameData.moves = 0;
-
-  stage.innerHTML = `
-    ${renderGameHeader("Memory Match", "Cari pasangan huruf dan romaji yang sesuai.")}
-    <p class="muted">Gerakan: <strong id="memoryMoves">0</strong></p>
-    <div class="memory-grid">
-      ${gameData.cards.map((card, index) => `
-        <button class="memory-card" data-memory="${index}">?</button>
-      `).join("")}
-    </div>
-    <p id="memoryFeedback" class="muted"></p>
-  `;
-
-  gameData.total = 8;
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
 }
 
-function handleMemoryClick(index, button) {
-  if (gameData.matched.includes(index) || gameData.flipped.includes(index)) return;
-  if (gameData.flipped.length >= 2) return;
-
-  gameData.flipped.push(index);
-
-  const card = gameData.cards[index];
-  button.textContent = card.value;
-
-  if (gameData.flipped.length === 2) {
-    gameData.moves++;
-
-    setText("#memoryMoves", gameData.moves);
-
-    const [a, b] = gameData.flipped;
-    const first = gameData.cards[a];
-    const second = gameData.cards[b];
-
-    if (first.pair === second.value && second.pair === first.value) {
-      gameData.matched.push(a, b);
-      gameData.score++;
-
-      button.classList.add("matched");
-      $$("[data-memory]").filter(item =>
-        Number(item.dataset.memory) === a || Number(item.dataset.memory) === b
-      ).forEach(item => item.classList.add("matched"));
-
-      gameData.flipped = [];
-      updateGameScore();
-
-      if (gameData.matched.length === gameData.cards.length) {
-        gameData.total = gameData.score;
-        setTimeout(finishGame, 500);
-      }
-    } else {
-      const [firstIndex, secondIndex] = gameData.flipped;
-
-      setTimeout(() => {
-        $$("[data-memory]").forEach(item => {
-          const idx = Number(item.dataset.memory);
-          if (idx === firstIndex || idx === secondIndex) item.textContent = "?";
-        });
-
-        gameData.flipped = [];
-      }, 700);
-    }
+function shuffle(array){
+  const result = [...array];
+  for(let i=result.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [result[i],result[j]]=[result[j],result[i]];
   }
+  return result;
 }
 
-
-/* =========================================================
-   20. GAME 3 — TYPING RACE
-   ========================================================= */
-
-function renderTypingGame() {
-  const stage = $("#gameStage");
-
-  const words = shuffle(VOCABULARY.slice(0, 30)).slice(0, 5);
-
-  gameData.words = words;
-  gameData.question = 0;
-
-  stage.innerHTML = `
-    ${renderGameHeader("Typing Race", "Ketik romaji dari kosakata yang muncul.")}
-    <div style="text-align:center;padding:20px">
-      <p class="muted" id="typingProgress">1 / 5</p>
-      <div id="typingWord" style="font-family:'Noto Sans JP';font-size:48px;color:var(--primary-2)">${words[0][0]}</div>
-      <p id="typingMeaning">${words[0][2]}</p>
-      <input class="typing-input" id="typingInput" placeholder="Ketik romaji..." autocomplete="off">
-      <button class="primary-button" id="typingSubmit">Periksa →</button>
-      <p id="typingFeedback" class="muted"></p>
-    </div>
-  `;
-
-  $("#typingInput")?.focus();
-  gameData.total = words.length;
+function randomItem(array){
+  return array[Math.floor(Math.random()*array.length)];
 }
 
-function nextTypingWord() {
-  gameData.question++;
+function toast(message){
+  const container=$("#toastContainer");
+  if(!container) return;
 
-  if (gameData.question >= gameData.words.length) {
-    finishGame();
-    return;
-  }
+  const item=document.createElement("div");
+  item.className="toast";
+  item.textContent=message;
+  container.appendChild(item);
 
-  const word = gameData.words[gameData.question];
-
-  setText("#typingProgress", `${gameData.question + 1} / ${gameData.words.length}`);
-  setText("#typingWord", word[0]);
-  setText("#typingMeaning", word[2]);
-
-  const input = $("#typingInput");
-  if (input) {
-    input.value = "";
-    input.focus();
-  }
-
-  setText("#typingFeedback", "");
+  setTimeout(()=>item.remove(),3200);
 }
 
-
-/* =========================================================
-   21. GAME 4 — SENTENCE BUILDER
-   ========================================================= */
-
-const SENTENCES = [
-  {
-    meaning: "Saya adalah pelajar.",
-    answer: ["私", "は", "学生", "です"],
-    options: ["私", "は", "学生", "です", "猫", "を"]
-  },
-  {
-    meaning: "Saya minum air.",
-    answer: ["私", "は", "水", "を", "飲みます"],
-    options: ["私", "は", "水", "を", "飲みます", "学校", "です"]
-  },
-  {
-    meaning: "Saya pergi ke sekolah.",
-    answer: ["私", "は", "学校", "に", "行きます"],
-    options: ["私", "は", "学校", "に", "行きます", "食べます"]
-  },
-  {
-    meaning: "Kucing itu lucu.",
-    answer: ["猫", "は", "かわいい", "です"],
-    options: ["猫", "は", "かわいい", "です", "水", "飲みます"]
-  }
-];
-
-function renderSentenceGame() {
-  const stage = $("#gameStage");
-  const item = randomItem(SENTENCES);
-
-  gameData.sentence = item;
-  gameData.selected = [];
-
-  stage.innerHTML = `
-    ${renderGameHeader("Sentence Builder", "Susun potongan kata hingga membentuk kalimat.")}
-    <h3>Terjemahkan ke bahasa Jepang:</h3>
-    <p>${item.meaning}</p>
-    <div id="sentenceAnswer" class="sentence-builder"></div>
-    <div id="sentenceOptions" class="sentence-builder">
-      ${shuffle(item.options).map((word, index) => `
-        <button class="sentence-piece" data-sentence-index="${index}">${word}</button>
-      `).join("")}
-    </div>
-    <button class="primary-button" id="checkSentence">Periksa jawaban</button>
-    <p id="sentenceFeedback" class="muted"></p>
-  `;
-
-  gameData.optionWords = shuffle(item.options);
-  gameData.total = 1;
-}
-
-function updateSentenceDisplay() {
-  const answer = $("#sentenceAnswer");
-  if (!answer) return;
-
-  answer.innerHTML = gameData.selected.map((word, index) => `
-    <button class="sentence-piece" data-remove-sentence="${index}">${word}</button>
-  `).join("");
-}
-
-
-/* =========================================================
-   22. GAME 5 — NIHONGO QUIZ
-   ========================================================= */
-
-function renderQuizGame() {
-  const stage = $("#gameStage");
-  gameData.questions = shuffle(QUIZ_QUESTIONS).slice(0, 5);
-  gameData.question = 0;
-  gameData.total = 5;
-
-  showQuizQuestion();
-}
-
-function showQuizQuestion() {
-  const stage = $("#gameStage");
-  const item = gameData.questions[gameData.question];
-
-  if (!item) {
-    finishGame();
-    return;
-  }
-
-  stage.innerHTML = `
-    ${renderGameHeader("Nihongo Quiz", `Pertanyaan ${gameData.question + 1} dari ${gameData.total}`)}
-    <h3>${item.q}</h3>
-    <div class="quiz-options">
-      ${shuffle(item.options).map(option => `
-        <button class="quiz-option" data-quiz-answer="${option}">${option}</button>
-      `).join("")}
-    </div>
-    <p id="quizFeedback" class="muted"></p>
-    <button class="primary-button hidden" id="quizNext">Berikutnya →</button>
-  `;
-
-  gameData.answered = false;
-  updateGameScore();
-}
-
-
-/* =========================================================
-   23. GAME 6 — KANJI BOSS
-   ========================================================= */
-
-function renderBossGame() {
-  const stage = $("#gameStage");
-  gameData.bossQuestions = shuffle(KANJI).slice(0, 5);
-  gameData.question = 0;
-  gameData.total = 5;
-
-  showBossQuestion();
-}
-
-function showBossQuestion() {
-  const item = gameData.bossQuestions[gameData.question];
-  const stage = $("#gameStage");
-
-  if (!item) {
-    finishGame();
-    return;
-  }
-
-  const choices = shuffle([
-    item[2],
-    ...shuffle(KANJI.filter(x => x[2] !== item[2])).slice(0, 3).map(x => x[2])
-  ]);
-
-  stage.innerHTML = `
-    ${renderGameHeader("Kanji Boss", `Pertarungan ${gameData.question + 1} / ${gameData.total}`)}
-    <div style="text-align:center;padding:15px">
-      <div style="font-size:45px">👹</div>
-      <div style="font-family:'Noto Sans JP';font-size:80px;color:var(--primary-2)">${item[0]}</div>
-      <h3>Apa arti kanji ini?</h3>
-      <div class="quiz-options">
-        ${choices.map(choice => `<button class="quiz-option" data-boss-answer="${choice}">${choice}</button>`).join("")}
-      </div>
-      <p id="bossFeedback" class="muted"></p>
-      <button class="primary-button hidden" id="bossNext">Lanjut bertarung →</button>
-    </div>
-  `;
-
-  gameData.answered = false;
-}
-
-
-/* =========================================================
-   24. GAME EVENT DELEGATION
-   ========================================================= */
-
-$("#gameStage")?.addEventListener("click", event => {
-  const stage = $("#gameStage");
-
-  const kana = event.target.closest("[data-answer]");
-  if (kana && currentGame === "kana" && !gameData.answered) {
-    gameData.answered = true;
-
-    const correct = kana.dataset.answer === gameData.current[1];
-    if (correct) gameData.score++;
-
-    recordAnswer(correct);
-    setText("#gameFeedback", correct ? "Benar! Mantap! ✨" : `Belum tepat. Jawabannya ${gameData.current[1]}.`);
-
-    $$(".quiz-option", stage).forEach(button => {
-      button.disabled = true;
-      if (button.dataset.answer === gameData.current[1]) button.classList.add("correct");
-      else if (button === kana) button.classList.add("wrong");
-    });
-
-    $("#nextGameQuestion")?.classList.remove("hidden");
-    updateGameScore();
-  }
-
-  if (event.target.closest("#nextGameQuestion")) nextKanaQuestion();
-
-  const memory = event.target.closest("[data-memory]");
-  if (memory && currentGame === "memory") {
-    handleMemoryClick(Number(memory.dataset.memory), memory);
-  }
-
-  const quiz = event.target.closest("[data-quiz-answer]");
-  if (quiz && currentGame === "quiz" && !gameData.answered) {
-    gameData.answered = true;
-
-    const correct = quiz.dataset.quizAnswer === gameData.questions[gameData.question].a;
-    if (correct) gameData.score++;
-
-    recordAnswer(correct);
-
-    setText("#quizFeedback", correct ? "Jawaban benar! 🎉" : `Jawaban yang benar: ${gameData.questions[gameData.question].a}`);
-
-    $$(".quiz-option", stage).forEach(button => {
-      button.disabled = true;
-      if (button.dataset.quizAnswer === gameData.questions[gameData.question].a) button.classList.add("correct");
-      else if (button === quiz) button.classList.add("wrong");
-    });
-
-    $("#quizNext")?.classList.remove("hidden");
-    updateGameScore();
-  }
-
-  if (event.target.closest("#quizNext")) {
-    gameData.question++;
-    if (gameData.question >= gameData.total) finishGame();
-    else showQuizQuestion();
-  }
-
-  const boss = event.target.closest("[data-boss-answer]");
-  if (boss && currentGame === "boss" && !gameData.answered) {
-    gameData.answered = true;
-
-    const item = gameData.bossQuestions[gameData.question];
-    const correct = boss.dataset.bossAnswer === item[2];
-
-    if (correct) gameData.score++;
-
-    recordAnswer(correct);
-
-    setText("#bossFeedback", correct ? "Serangan berhasil! 💥" : `Boss benar-benar kuat. Jawabannya: ${item[2]}`);
-
-    $$(".quiz-option", stage).forEach(button => {
-      button.disabled = true;
-      if (button.dataset.bossAnswer === item[2]) button.classList.add("correct");
-      else if (button === boss) button.classList.add("wrong");
-    });
-
-    $("#bossNext")?.classList.remove("hidden");
-    updateGameScore();
-  }
-
-  if (event.target.closest("#bossNext")) {
-    gameData.question++;
-    if (gameData.question >= gameData.total) finishGame();
-    else showBossQuestion();
-  }
-
-  const sentence = event.target.closest("[data-sentence-index]");
-  if (sentence && currentGame === "sentence") {
-    const index = Number(sentence.dataset.sentenceIndex);
-    const word = gameData.optionWords[index];
-
-    if (word && !gameData.selected.includes(word)) {
-      gameData.selected.push(word);
-      sentence.disabled = true;
-      sentence.classList.add("hidden");
-      updateSentenceDisplay();
-    }
-  }
-
-  const remove = event.target.closest("[data-remove-sentence]");
-  if (remove && currentGame === "sentence") {
-    gameData.selected.splice(Number(remove.dataset.removeSentence), 1);
-    renderSentenceGameOptions();
-    updateSentenceDisplay();
-  }
-
-  if (event.target.closest("#checkSentence") && currentGame === "sentence") {
-    const correct = JSON.stringify(gameData.selected) === JSON.stringify(gameData.sentence.answer);
-
-    if (correct) gameData.score = 1;
-    recordAnswer(correct);
-
-    setText("#sentenceFeedback", correct ? "Sempurna! Kalimatnya benar! 🎉" : "Belum tepat. Coba susun lagi dengan urutan yang benar.");
-
-    if (correct) {
-      const button = $("#checkSentence");
-      if (button) button.textContent = "Selesai!";
-      button.disabled = true;
-
-      setTimeout(finishGame, 1000);
-    }
-  }
-
-  if (event.target.closest("#typingSubmit") && currentGame === "typing") {
-    const input = $("#typingInput");
-    if (!input) return;
-
-    const expected = gameData.words[gameData.question][1].toLowerCase();
-    const answer = input.value.trim().toLowerCase();
-    const correct = answer === expected;
-
-    if (correct) gameData.score++;
-
-    recordAnswer(correct);
-    setText("#typingFeedback", correct ? "Tepat! ⚡" : `Jawaban: ${expected}`);
-
-    const button = $("#typingSubmit");
-    if (button) {
-      button.disabled = true;
-      button.textContent = "Berikutnya...";
-    }
-
-    setTimeout(() => {
-      if (currentGame === "typing") nextTypingWord();
-    }, 900);
-
-    updateGameScore();
-  }
-});
-
-function renderSentenceGameOptions() {
-  const grid = $("#sentenceOptions");
-  if (!grid) return;
-
-  grid.innerHTML = gameData.optionWords.map((word, index) => {
-    const selected = gameData.selected.filter(item => item === word).length;
-    const total = gameData.optionWords.slice(0, index).filter(item => item === word).length;
-
-    return `
-      <button class="sentence-piece ${selected > total ? "hidden" : ""}"
-        data-sentence-index="${index}" type="button">${word}</button>
-    `;
-  }).join("");
-}
-
-
-/* =========================================================
-   25. JAPAN LIFE SCENARIOS
-   ========================================================= */
-
-const SCENARIOS = {
-  restaurant: {
-    icon: "🍜",
-    title: "Restoran Jepang",
-    desc: "Memesan makanan di restoran.",
-    intro: "いらっしゃいませ！何名様ですか？",
-    translation: "Selamat datang! Untuk berapa orang?",
-    choices: [
-      ["一人です。","Hitori desu.","Satu orang."],
-      ["二人です。","Futari desu.","Dua orang."],
-      ["三人です。","Sannin desu.","Tiga orang."]
-    ],
-    explanation: "何名様ですか adalah cara sopan untuk menanyakan jumlah orang. 一人, 二人, dan 三人 berarti satu, dua, dan tiga orang."
-  },
-  konbini: {
-    icon: "🏪",
-    title: "Konbini",
-    desc: "Berbelanja di minimarket.",
-    intro: "袋はご利用ですか？",
-    translation: "Apakah Anda membutuhkan kantong?",
-    choices: [
-      ["はい、お願いします。","Hai, onegaishimasu.","Ya, tolong."],
-      ["いいえ、大丈夫です。","Iie, daijoubu desu.","Tidak, tidak perlu."],
-      ["これをください。","Kore o kudasai.","Tolong yang ini."]
-    ],
-    explanation: "袋 (fukuro) berarti kantong. お願いします adalah ungkapan sopan untuk meminta sesuatu."
-  },
-  station: {
-    icon: "🚉",
-    title: "Stasiun",
-    desc: "Menanyakan arah dan kereta.",
-    intro: "どこへ行きますか？",
-    translation: "Mau pergi ke mana?",
-    choices: [
-      ["東京へ行きます。","Toukyou e ikimasu.","Saya pergi ke Tokyo."],
-      ["駅はどこですか？","Eki wa doko desu ka?","Di mana stasiunnya?"],
-      ["切符をください。","Kippu o kudasai.","Tolong tiketnya."]
-    ],
-    explanation: "へ dibaca e sebagai partikel arah. 行きます berarti pergi."
-  },
-  school: {
-    icon: "🏫",
-    title: "Sekolah",
-    desc: "Berkenalan dengan teman.",
-    intro: "お名前は何ですか？",
-    translation: "Siapa nama Anda?",
-    choices: [
-      ["私の名前はレパルです。","Watashi no namae wa Reparu desu.","Nama saya Repal."],
-      ["学生です。","Gakusei desu.","Saya pelajar."],
-      ["ありがとうございます。","Arigatou gozaimasu.","Terima kasih."]
-    ],
-    explanation: "お名前 (onamae) adalah bentuk sopan dari nama. 私の名前は berarti nama saya."
-  },
-  hotel: {
-    icon: "🏨",
-    title: "Hotel",
-    desc: "Melakukan check-in.",
-    intro: "ご予約のお名前をお願いします。",
-    translation: "Mohon nama untuk reservasinya.",
-    choices: [
-      ["レパルです。","Reparu desu.","Saya Repal."],
-      ["予約しています。","Yoyaku shiteimasu.","Saya sudah melakukan reservasi."],
-      ["水をください。","Mizu o kudasai.","Tolong air."]
-    ],
-    explanation: "予約 (yoyaku) berarti reservasi. しています menunjukkan suatu keadaan atau tindakan yang sedang berlangsung."
-  },
-  emergency: {
-    icon: "🚨",
-    title: "Situasi Darurat",
-    desc: "Meminta bantuan dengan sopan.",
-    intro: "大丈夫ですか？",
-    translation: "Apakah Anda baik-baik saja?",
-    choices: [
-      ["助けてください。","Tasukete kudasai.","Tolong bantu saya."],
-      ["救急車を呼んでください。","Kyuukyuusha o yonde kudasai.","Tolong panggil ambulans."],
-      ["警察を呼んでください。","Keisatsu o yonde kudasai.","Tolong panggil polisi."]
-    ],
-    explanation: "助けてください adalah ungkapan untuk meminta pertolongan. Dalam keadaan darurat nyata, cari bantuan orang sekitar dan layanan darurat setempat."
-  }
-};
-
-let currentScenario = null;
-
-function renderScenarios() {
-  const grid = $("#scenarioGrid");
-  if (!grid) return;
-
-  grid.innerHTML = Object.entries(SCENARIOS).map(([id, item]) => `
-    <button class="scenario-card" data-scenario="${id}" type="button">
-      <span class="scenario-emoji">${item.icon}</span>
-      <span><strong>${item.title}</strong><span>${item.desc}</span></span>
-    </button>
-  `).join("");
-}
-
-function startScenario(id) {
-  const item = SCENARIOS[id];
-  if (!item) return;
-
-  currentScenario = id;
-
-  const stage = $("#scenarioStage");
-  if (!stage) return;
-
-  stage.innerHTML = `
-    <div class="eyebrow">JAPAN LIFE SIMULATION</div>
-    <h2>${item.icon} ${item.title}</h2>
-    <p class="muted">${item.desc}</p>
-
-    <div class="dialogue-bubble">
-      <strong>🇯🇵 LAWAN BICARA</strong>
-      <div class="japanese">${item.intro}</div>
-      <p>${item.translation}</p>
-    </div>
-
-    <h3>Bagaimana kamu menjawab?</h3>
-
-    <div class="dialogue-options">
-      ${item.choices.map((choice, index) => `
-        <button class="dialogue-option" data-scenario-choice="${index}" type="button">
-          <strong style="font-family:'Noto Sans JP';font-size:17px">${choice[0]}</strong>
-          <div class="muted">${choice[1]}</div>
-          <div>${choice[2]}</div>
-        </button>
-      `).join("")}
-    </div>
-
-    <div id="scenarioFeedback"></div>
-  `;
-
-  stage.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-$("#scenarioGrid")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-scenario]");
-  if (button) startScenario(button.dataset.scenario);
-});
-
-$("#scenarioStage")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-scenario-choice]");
-  if (!button || !currentScenario) return;
-
-  const item = SCENARIOS[currentScenario];
-  const choice = item.choices[Number(button.dataset.scenarioChoice)];
-
-  $$(".dialogue-option").forEach(option => option.disabled = true);
-
-  const feedback = $("#scenarioFeedback");
-  if (feedback) {
-    feedback.innerHTML = `
-      <div class="dialogue-bubble user">
-        <strong>🧑 KAMU</strong>
-        <div class="japanese">${choice[0]}</div>
-        <p>${choice[1]}</p>
-        <p>${choice[2]}</p>
-      </div>
-      <div class="panel" style="margin-top:15px">
-        <strong>💡 Penjelasan</strong>
-        <p>${item.explanation}</p>
-        <button class="primary-button" id="scenarioAgain">Ulangi percakapan ↻</button>
-      </div>
-    `;
-  }
-
-  updateStreak();
-  addXP(10, "Latihan percakapan Japan Life");
-});
-
-$("#scenarioStage")?.addEventListener("click", event => {
-  if (event.target.closest("#scenarioAgain")) startScenario(currentScenario);
-});
-
-
-/* =========================================================
-   26. MEME DICTIONARY
-   ========================================================= */
-
-const SLANG = [
-  ["草","kusa","Wkwkwk / lol","Berasal dari 笑う (warau). Huruf w berulang terlihat seperti rumput."],
-  ["www","warawara","Hahaha","Huruf w sering digunakan dalam percakapan internet Jepang."],
-  ["やばい","yabai","Gila / parah / keren","Maknanya bergantung konteks, bisa positif atau negatif."],
-  ["かわいい","kawaii","Lucu / imut","Ungkapan umum untuk sesuatu yang dianggap lucu."],
-  ["推し","oshi","Karakter atau idola favorit","Digunakan untuk menyebut orang atau karakter yang didukung."],
-  ["尊い","toutoi","Sangat berharga / wholesome","Sering digunakan oleh penggemar ketika sesuatu terasa sangat menyentuh."],
-  ["神","kami","Dewa / luar biasa","Dalam slang, bisa berarti sesuatu yang sangat hebat."],
-  ["沼","numa","Terjebak dalam fandom","Secara harfiah berarti rawa; secara slang menggambarkan sulit keluar dari hobi."],
-  ["エモい","emoi","Emosional / nostalgic","Menggambarkan sesuatu yang membangkitkan perasaan."],
-  ["ガチ","gachi","Serius / sungguhan","Digunakan untuk menegaskan keseriusan."]
-];
-
-const EXPRESSIONS = [
-  ["よろしくお願いします","Yoroshiku onegaishimasu","Mohon bantuannya / senang bekerja sama."],
-  ["お疲れ様です","Otsukaresama desu","Ungkapan apresiasi atas kerja keras seseorang."],
-  ["いただきます","Itadakimasu","Diucapkan sebelum makan."],
-  ["ごちそうさまでした","Gochisousama deshita","Diucapkan setelah makan."],
-  ["大丈夫です","Daijoubu desu","Tidak apa-apa / saya baik-baik saja."],
-  ["頑張って","Ganbatte","Semangat / berusahalah."],
-  ["久しぶり","Hisashiburi","Sudah lama tidak bertemu."],
-  ["仕方ない","Shikata nai","Tidak ada pilihan / mau bagaimana lagi."]
-];
-
-const CULTURE = [
-  ["🎎","お辞儀","Ojigi","Membungkuk sebagai bentuk salam atau penghormatan. Kedalaman dan konteksnya dapat berbeda."],
-  ["🍱","お弁当","Obento","Bekal makanan dalam kotak yang disiapkan untuk dibawa."],
-  ["♨️","温泉","Onsen","Pemandian air panas alami yang memiliki aturan penggunaan."],
-  ["🎆","花火","Hanabi","Kembang api yang sering hadir dalam festival musim panas."],
-  ["🚪","玄関","Genkan","Area pintu masuk rumah tempat orang biasanya melepas sepatu."],
-  ["🎏","こどもの日","Kodomo no Hi","Hari Anak di Jepang, dirayakan setiap 5 Mei."]
-];
-
-function renderMemeCards(selector, items, type) {
-  const grid = $(selector);
-  if (!grid) return;
-
-  grid.innerHTML = items.map((item, index) => {
-    if (type === "slang") {
-      return `
-        <article class="meme-card">
-          <div class="meme-word">${item[0]}</div>
-          <strong>${item[1]}</strong>
-          <p>${item[2]}</p>
-          <div class="meme-note">${item[3]}</div>
-        </article>
-      `;
-    }
-
-    if (type === "expressions") {
-      return `
-        <article class="meme-card">
-          <div class="meme-word" style="font-size:18px">${item[0]}</div>
-          <strong>${item[1]}</strong>
-          <p>${item[2]}</p>
-          <button class="text-button" data-expression="${index}">🔊 Dengarkan</button>
-        </article>
-      `;
-    }
-
-    return `
-      <article class="meme-card">
-        <div style="font-size:28px">${item[0]}</div>
-        <div class="meme-word">${item[1]}</div>
-        <strong>${item[2]}</strong>
-        <p>${item[3]}</p>
-      </article>
-    `;
-  }).join("");
-}
-
-function memeTab(tab) {
-  $$("[data-meme-tab]").forEach(button => {
-    button.classList.toggle("active", button.dataset.memeTab === tab);
-  });
-
-  $$(".meme-tab-content").forEach(content => {
-    content.classList.toggle("active", content.id === `meme-${tab}`);
-  });
-}
-
-$$("[data-meme-tab]").forEach(button => {
-  button.addEventListener("click", () => memeTab(button.dataset.memeTab));
-});
-
-$("#expressionGrid")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-expression]");
-  if (!button) return;
-
-  speakJapanese(EXPRESSIONS[Number(button.dataset.expression)][0]);
-});
-
-
-/* =========================================================
-   27. MEME QUIZ
-   ========================================================= */
-
-let memeQuizIndex = 0;
-let memeQuizScore = 0;
-let memeQuizQuestions = [];
-
-function startMemeQuiz() {
-  memeQuizIndex = 0;
-  memeQuizScore = 0;
-  memeQuizQuestions = shuffle([
-    { q: "Apa arti 草 dalam slang internet?", a: "Wkwkwk", o: ["Rumput", "Wkwkwk", "Pohon", "Tidur"] },
-    { q: "Apa arti 推し?", a: "Idola favorit", o: ["Makanan", "Sekolah", "Idola favorit", "Kereta"] },
-    { q: "Apa arti やばい?", a: "Gila / parah", o: ["Gila / parah", "Terima kasih", "Selamat pagi", "Permisi"] },
-    { q: "Apa arti いただきます?", a: "Ungkapan sebelum makan", o: ["Setelah makan", "Sebelum makan", "Selamat tidur", "Selamat datang"] },
-    { q: "Apa itu genkan?", a: "Area pintu masuk rumah", o: ["Kamar mandi", "Dapur", "Area pintu masuk rumah", "Taman"] }
-  ]);
-  showMemeQuestion();
-}
-
-function showMemeQuestion() {
-  const stage = $("#memeQuizStage");
-  if (!stage) return;
-
-  if (memeQuizIndex >= memeQuizQuestions.length) {
-    stage.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-icon">🎉</div>
-        <strong>Kuis selesai!</strong>
-        <p>Skor kamu: ${memeQuizScore}/${memeQuizQuestions.length}</p>
-        <button class="primary-button" id="startMemeQuizAgain">Main lagi</button>
-      </div>
-    `;
-    return;
-  }
-
-  const item = memeQuizQuestions[memeQuizIndex];
-
-  stage.innerHTML = `
-    <p class="muted">Pertanyaan ${memeQuizIndex + 1} / ${memeQuizQuestions.length}</p>
-    <h3>${item.q}</h3>
-    <div class="quiz-options">
-      ${shuffle(item.o).map(option => `
-        <button class="quiz-option" data-meme-answer="${option}">${option}</button>
-      `).join("")}
-    </div>
-    <p id="memeQuizFeedback" class="muted"></p>
-  `;
-}
-
-$("#startMemeQuiz")?.addEventListener("click", startMemeQuiz);
-
-$("#memeQuizStage")?.addEventListener("click", event => {
-  if (event.target.closest("#startMemeQuizAgain")) {
-    startMemeQuiz();
-    return;
-  }
-
-  const button = event.target.closest("[data-meme-answer]");
-  if (!button) return;
-
-  const item = memeQuizQuestions[memeQuizIndex];
-  const correct = button.dataset.memeAnswer === item.a;
-
-  if (correct) memeQuizScore++;
-
-  recordAnswer(correct);
-
-  $$(".quiz-option", $("#memeQuizStage")).forEach(option => {
-    option.disabled = true;
-    if (option.dataset.memeAnswer === item.a) option.classList.add("correct");
-    else if (option === button) option.classList.add("wrong");
-  });
-
-  setText("#memeQuizFeedback", correct ? "Betul! ✨" : `Jawaban benar: ${item.a}`);
-
-  const next = el("button", "primary-button", "Lanjut →");
-  next.id = "memeQuizNext";
-  $("#memeQuizStage").appendChild(next);
-});
-
-$("#memeQuizStage")?.addEventListener("click", event => {
-  if (event.target.closest("#memeQuizNext")) {
-    memeQuizIndex++;
-    showMemeQuestion();
-
-    if (memeQuizIndex >= memeQuizQuestions.length) {
-      updateStreak();
-      addXP(15 + memeQuizScore * 3, "Meme Dictionary Quiz");
-    }
-  }
-});
-
-
-/* =========================================================
-   28. MISSIONS
-   ========================================================= */
-
-const MISSION_TEMPLATES = [
-  { id: "lesson", icon: "📖", title: "Belajar satu materi", desc: "Selesaikan satu materi Academy.", target: 1, reward: 30 },
-  { id: "game", icon: "🎮", title: "Main satu mini-game", desc: "Selesaikan satu permainan.", target: 1, reward: 25 },
-  { id: "vocab", icon: "🍙", title: "Pelajari kosakata", desc: "Buka bagian Vocabulary.", target: 1, reward: 15 },
-  { id: "scenario", icon: "🗣️", title: "Latihan percakapan", desc: "Selesaikan satu skenario Japan Life.", target: 1, reward: 20 }
-];
-
-function resetDailyMissionsIfNeeded() {
-  if (state.lastMissionDate !== todayKey()) {
-    state.completedMissions = [];
-    state.lastMissionDate = todayKey();
-    saveState();
-  }
-}
-
-function completeMission(id) {
-  if (state.completedMissions.includes(id)) return;
-
-  const mission = MISSION_TEMPLATES.find(item => item.id === id);
-  if (!mission) return;
-
-  state.completedMissions.push(id);
-  saveState();
-
-  addXP(mission.reward, `Misi: ${mission.title}`);
-  renderMissions();
-  checkAchievements();
-}
-
-function checkMissions() {
-  // Misi diselesaikan melalui aksi pengguna yang relevan.
-  // Tidak ada reward otomatis dari render.
-}
-
-function renderMissions() {
-  resetDailyMissionsIfNeeded();
-
-  const grid = $("#missionList");
-  if (!grid) return;
-
-  const done = state.completedMissions.length;
-  const total = MISSION_TEMPLATES.length;
-
-  setText("#missionProgressText", `${done}/${total} misi selesai`);
-  setWidth("#missionProgressBar", done / total * 100);
-
-  grid.innerHTML = MISSION_TEMPLATES.map(item => {
-    const completed = state.completedMissions.includes(item.id);
-
-    return `
-      <div class="mission-item ${completed ? "completed" : ""}">
-        <div class="mission-icon">${item.icon}</div>
-        <div class="mission-info">
-          <strong>${item.title}</strong>
-          <p>${item.desc}</p>
-          <span class="muted">${completed ? "✓ Selesai hari ini" : "Belum selesai"}</span>
-        </div>
-        <div class="mission-reward">${completed ? "✓" : `+${item.reward} XP`}</div>
-      </div>
-    `;
-  }).join("");
-}
-
-// Mark relevant actions as mission progress.
-const originalRecordLesson = recordLesson;
-
-
-/* =========================================================
-   29. ACHIEVEMENTS
-   ========================================================= */
-
-const ACHIEVEMENTS = [
-  ["first-step","🌱","Langkah Pertama","Dapatkan XP pertamamu.",() => state.xp >= 1],
-  ["lesson-one","📖","Pembelajar","Selesaikan satu materi.",() => state.lessons >= 1],
-  ["lesson-five","📚","Rajin Belajar","Selesaikan lima materi.",() => state.lessons >= 5],
-  ["lesson-ten","🎓","Akademisi","Selesaikan sepuluh materi.",() => state.lessons >= 10],
-  ["xp-100","✨","Kolektor XP","Kumpulkan 100 XP.",() => state.xp >= 100],
-  ["xp-500","💎","XP Hunter","Kumpulkan 500 XP.",() => state.xp >= 500],
-  ["xp-1000","👑","XP Royalty","Kumpulkan 1.000 XP.",() => state.xp >= 1000],
-  ["streak-3","🔥","Konsisten","Capai streak tiga hari.",() => state.streak >= 3],
-  ["streak-7","🌟","Seminggu Produktif","Capai streak tujuh hari.",() => state.streak >= 7],
-  ["game-one","🎮","Gamer","Selesaikan satu game.",() => state.games >= 1],
-  ["game-ten","🕹️","Arcade Addict","Selesaikan sepuluh game.",() => state.games >= 10],
-  ["perfect","💯","Perfect Run","Jawab benar setidaknya lima soal.",() => state.totalCorrect >= 5],
-  ["mission","🎯","Mission Complete","Selesaikan satu misi.",() => state.completedMissions.length >= 1],
-  ["all-mission","🏆","Daily Champion","Selesaikan semua misi harian.",() => state.completedMissions.length >= 4]
-];
-
-function checkAchievements() {
-  let unlocked = [];
-
-  ACHIEVEMENTS.forEach(item => {
-    const [id,,,, condition] = item;
-
-    if (!state.unlockedAchievements.includes(id) && condition()) {
-      state.unlockedAchievements.push(id);
-      unlocked.push(item);
-    }
-  });
-
-  saveState();
-
-  unlocked.forEach(item => {
-    toast(`Achievement unlocked: ${item[2]} ${item[1]}`, "success");
-  });
-
-  if (unlocked.length) renderAchievements();
-}
-
-function renderAchievements() {
-  const grid = $("#achievementGrid");
-  if (!grid) return;
-
-  const unlocked = state.unlockedAchievements.length;
-  setText("#achievementCount", `${unlocked}/${ACHIEVEMENTS.length}`);
-  setWidth("#achievementProgress", unlocked / ACHIEVEMENTS.length * 100);
-
-  grid.innerHTML = ACHIEVEMENTS.map(item => {
-    const [id, icon, title, desc] = item;
-    const done = state.unlockedAchievements.includes(id);
-
-    return `
-      <article class="achievement-card ${done ? "unlocked" : "locked"}">
-        <div class="achievement-icon">${icon}</div>
-        <strong>${title}</strong>
-        <p>${done ? "Achievement unlocked!" : desc}</p>
-      </article>
-    `;
-  }).join("");
-}
-
-
-/* =========================================================
-   30. PROGRESS DASHBOARD
-   ========================================================= */
-
-function renderProgress() {
-  const level = getLevel();
-  const next = level.next;
-
-  setText("#progressLevel", level.current.name);
-  setText("#progressRank", level.current.title);
-  setText("#progressNextLevel", next ? next.name : "Level maksimal");
-  setText("#progressTotalXP", numberFormat(state.xp));
-  setText("#progressBestStreak", numberFormat(state.streak));
-  setText("#progressLessons", numberFormat(state.lessons));
-  setText("#progressGames", numberFormat(state.games));
-
-  const currentXP = state.xp - level.current.min;
-  const targetXP = next ? next.min - level.current.min : 0;
-
-  setText("#progressCurrentXP", numberFormat(currentXP));
-  setText("#progressTargetXP", next ? numberFormat(targetXP) : "MAX");
-
-  setWidth("#mainXPBar", next ? currentXP / targetXP * 100 : 100);
-
-  const history = $("#activityHistory");
-  if (history) {
-    history.innerHTML = state.activity.length ? state.activity.slice(0, 12).map(item => `
-      <div class="activity-item">
-        <div class="activity-icon">${item.type === "lesson" ? "📖" : item.type === "game" ? "🎮" : "✨"}</div>
-        <div style="flex:1">
-          <strong>${safeText(item.title)}</strong>
-          <span>${safeText(item.date || "")}</span>
-        </div>
-        ${item.amount ? `<strong class="text-primary">+${item.amount}</strong>` : ""}
-      </div>
-    `).join("") : `<div class="empty-state"><div class="empty-icon">📈</div><strong>Belum ada aktivitas</strong><p>Mulai belajar untuk melihat perkembanganmu.</p></div>`;
-  }
-
-  const skill = $("#skillOverview");
-  if (skill) {
-    const skills = [
-      ["Kana", state.completedLessons.filter(id => id.includes("n5-01") || id.includes("n5-02")).length * 50],
-      ["Grammar", state.completedLessons.length * 7],
-      ["Kanji", Object.keys(state.gameScores).length * 12],
-      ["Vocabulary", state.totalCorrect * 2]
-    ];
-
-    skill.innerHTML = skills.map(([name, value]) => `
-      <div class="skill-row">
-        <strong>${name}</strong>
-        <div class="progress-track"><div class="progress-fill" style="width:${clamp(value,0,100)}%"></div></div>
-        <span>${clamp(value,0,100)}%</span>
-      </div>
-    `).join("");
-  }
-}
-
-
-/* =========================================================
-   31. HOME DASHBOARD
-   ========================================================= */
-
-const DAILY_WORDS = [
-  ["ありがとう","arigatou","Terima kasih"],
-  ["おはよう","ohayou","Selamat pagi"],
-  ["猫","neko","Kucing"],
-  ["友達","tomodachi","Teman"],
-  ["水","mizu","Air"],
-  ["学校","gakkou","Sekolah"],
-  ["楽しい","tanoshii","Menyenangkan"],
-  ["日本","nihon","Jepang"],
-  ["頑張って","ganbatte","Semangat"],
-  ["おいしい","oishii","Enak"]
-];
-
-function renderDailyWord() {
-  const date = todayKey();
-  const sum = [...date].reduce((total, char) => total + char.charCodeAt(0), 0);
-  const word = DAILY_WORDS[sum % DAILY_WORDS.length];
-
-  const card = $("#dailyWordCard");
-  if (!card) return;
-
-  card.dataset.word = word[0];
-  card.innerHTML = `
-    <div>
-      <h2>${word[0]}</h2>
-      <p>${word[1]}</p>
-      <strong>${word[2]}</strong>
-    </div>
-    <button id="dailyWordSpeak" type="button" aria-label="Dengarkan">🔊</button>
-  `;
-
-  $("#dailyWordSpeak")?.addEventListener("click", () => speakJapanese(word[0]));
-}
-
-function renderHomeMissions() {
-  const list = $("#homeMissionList");
-  if (!list) return;
-
-  list.innerHTML = MISSION_TEMPLATES.slice(0, 3).map(item => {
-    const done = state.completedMissions.includes(item.id);
-
-    return `
-      <div class="mission-item ${done ? "completed" : ""}">
-        <div class="mission-icon">${item.icon}</div>
-        <div class="mission-info">
-          <strong>${item.title}</strong>
-          <p>${done ? "Selesai!" : item.desc}</p>
-        </div>
-        <span>${done ? "✓" : `+${item.reward}`}</span>
-      </div>
-    `;
-  }).join("");
-}
-
-function updateDashboard() {
-  setText("#topXP", numberFormat(state.xp));
-  setText("#homeXP", numberFormat(state.xp));
-  setText("#homeStreak", numberFormat(state.streak));
-  setText("#homeLessons", numberFormat(state.lessons));
-  setText("#homeLevel", getLevel().current.name);
-  setText("#homeRank", getRank());
-
-  const date = $("#currentDate");
-  if (date) date.textContent = formatDate(new Date());
-
-  updateIdentity();
-  renderHomeMissions();
-  renderMissions();
-  renderDailyWord();
-}
-
-function renderMemeContent() {
-  renderMemeCards("#slangGrid", SLANG, "slang");
-  renderMemeCards("#expressionGrid", EXPRESSIONS, "expressions");
-  renderMemeCards("#cultureGrid", CULTURE, "culture");
-}
-
-
-/* =========================================================
-   32. SETTINGS
-   ========================================================= */
-
-function renderSettings() {
-  const speech = $("#speechSetting");
-  const animations = $("#animationSetting");
-
-  if (speech) speech.checked = state.preferences.speech;
-  if (animations) animations.checked = state.preferences.animations;
-
-  document.body.classList.toggle("no-animations", !state.preferences.animations);
-}
-
-$("#speechSetting")?.addEventListener("change", event => {
-  state.preferences.speech = event.target.checked;
-  saveState();
-  toast("Pengaturan suara diperbarui.");
-});
-
-$("#animationSetting")?.addEventListener("change", event => {
-  state.preferences.animations = event.target.checked;
-  document.body.classList.toggle("no-animations", !event.target.checked);
-  saveState();
-  toast("Pengaturan animasi diperbarui.");
-});
-
-
-/* =========================================================
-   33. EXPORT & IMPORT DATA
-   ========================================================= */
-
-$("#exportData")?.addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(state, null, 2)], {
-    type: "application/json"
-  });
-
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-
-  anchor.href = url;
-  anchor.download = `klepon-club-backup-${todayKey()}.json`;
-  anchor.click();
-
-  URL.revokeObjectURL(url);
-  toast("Backup berhasil dibuat!", "success");
-});
-
-$("#importDataButton")?.addEventListener("click", () => {
-  $("#importDataInput")?.click();
-});
-
-$("#importDataInput")?.addEventListener("change", async event => {
-  const file = event.target.files?.[0];
-  if (!file) return;
-
-  try {
-    const imported = JSON.parse(await file.text());
-
-    if (!imported || typeof imported !== "object" || !Number.isFinite(imported.xp)) {
-      throw new Error("Format file tidak sesuai.");
-    }
-
-    const confirmed = confirm("Impor data akan mengganti progres yang tersimpan. Lanjutkan?");
-    if (!confirmed) return;
-
-    state = {
-      ...structuredClone(DEFAULT_STATE),
-      ...imported,
-      preferences: {
-        ...DEFAULT_STATE.preferences,
-        ...(imported.preferences || {})
-      }
+function playSound(type="correct"){
+  if(!state.sound) return;
+
+  try{
+    const AudioContextClass=window.AudioContext || window.webkitAudioContext;
+    if(!AudioContextClass) return;
+
+    const ctx=new AudioContextClass();
+    const oscillator=ctx.createOscillator();
+    const gain=ctx.createGain();
+
+    const frequencies={
+      correct:660,
+      wrong:180,
+      reward:880,
+      click:420
     };
 
-    saveState();
-    location.reload();
-  } catch (error) {
-    toast(`Gagal mengimpor data: ${error.message}`, "error");
-  } finally {
-    event.target.value = "";
+    oscillator.frequency.value=frequencies[type] || 440;
+    oscillator.type="sine";
+    gain.gain.setValueAtTime(.08,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.16);
+
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start();
+    oscillator.stop(ctx.currentTime+.17);
+    oscillator.onended=()=>ctx.close();
+  }catch(error){
+    console.warn("Audio unavailable:",error);
   }
-});
+}
 
+function addHistory(title,icon,xp){
+  state.history.unshift({
+    title,
+    icon,
+    xp,
+    date:new Date().toLocaleString("id-ID",{
+      day:"numeric",
+      month:"short",
+      hour:"2-digit",
+      minute:"2-digit"
+    })
+  });
 
-/* =========================================================
-   34. RESET PROGRESS
-   ========================================================= */
+  state.history=state.history.slice(0,12);
+}
 
-$("#resetProgress")?.addEventListener("click", () => {
-  const confirmed = confirm(
-    "PERINGATAN: Semua XP, materi selesai, streak, misi, dan achievement akan dihapus. Kamu yakin?"
-  );
+function unlockCard(id){
+  if(!state.unlockedCards.includes(id)){
+    state.unlockedCards.push(id);
+    const card=cards.find(c=>c.id===id);
+    toast("🎴 New card unlocked: "+(card?.name || id));
+    playSound("reward");
+  }
+}
 
-  if (!confirmed) return;
+function checkAchievements(){
+  achievements.forEach(achievement=>{
+    if(!state.achievements.includes(achievement.id) && achievement.test(state)){
+      state.achievements.push(achievement.id);
+      toast("🏆 Achievement unlocked: "+achievement.name);
+      playSound("reward");
+    }
+  });
 
-  const secondConfirm = confirm("Yakin sekali? Data lama tidak dapat dikembalikan kecuali kamu punya backup.");
+  if(state.unlockedCards.length>=5){
+    unlockCard("collector");
+  }
+}
 
-  if (!secondConfirm) return;
+function awardXP(amount,activityName,icon="✨"){
+  const previousLevel=getLevel(state.xp);
 
-  state = structuredClone(DEFAULT_STATE);
+  state.xp+=amount;
+  state.activities+=1;
+
+  addHistory(activityName,icon,amount);
+  checkAchievements();
+  updateDashboard();
   saveState();
 
-  toast("Progres berhasil direset.");
-  location.reload();
-});
+  const newLevel=getLevel(state.xp);
 
+  toast("+"+amount+" XP — "+activityName);
+  playSound("reward");
 
-/* =========================================================
-   35. GLOBAL SPEAK BUTTONS
-   ========================================================= */
-
-document.addEventListener("click", event => {
-  const button = event.target.closest("[data-speak]");
-  if (!button) return;
-
-  speakJapanese(button.dataset.speak);
-});
-
-
-/* =========================================================
-   36. MISSION ACTION TRACKING
-   ========================================================= */
-
-// Mark the mission when the user actually performs the relevant action.
-
-function completeActionMission(id) {
-  if (state.completedMissions.includes(id)) return;
-  completeMission(id);
+  if(newLevel>previousLevel){
+    setTimeout(()=>toast("🎉 LEVEL UP! Kamu sekarang level "+newLevel+"!"),350);
+  }
 }
 
-const originalNavigate = navigate;
+function completeGame(gameId,score,total,icon="🎮"){
+  const alreadyCompleted=Boolean(state.completedGames[gameId]);
 
-document.addEventListener("click", event => {
-  const target = event.target.closest("[data-go]");
-  if (target?.dataset.go === "library") {
-    completeActionMission("vocab");
+  state.completedGames[gameId]=(state.completedGames[gameId] || 0)+1;
+
+  if(!alreadyCompleted){
+    const rewards={
+      kana:30,
+      match:30,
+      typing:30,
+      sentence:35,
+      quiz:35,
+      flashcard:20,
+      listening:30,
+      dailyboss:50
+    };
+
+    awardXP(rewards[gameId] || 20,gameTitles[gameId] || "Game",icon);
+  }else{
+    const repeatReward=Math.min(10,Math.max(3,Math.round((score/Math.max(total,1))*10)));
+    awardXP(repeatReward,gameTitles[gameId] || "Game replay",icon);
   }
-});
 
-const originalStartGame = startGame;
-
-function startGameWithMission(game) {
-  originalStartGame(game);
-}
-
-// Track a game only when it finishes.
-const originalFinishGame = finishGame;
-
-function finishGameWithMission() {
-  originalFinishGame();
-  completeActionMission("game");
-}
-
-// Scenario mission is awarded after a response is chosen.
-const originalScenarioClick = null;
-
-$("#scenarioStage")?.addEventListener("click", event => {
-  if (event.target.closest("[data-scenario-choice]")) {
-    // The actual response handler handles the XP reward.
-    // Mission completion is handled separately below.
+  if(total>0 && score>=total){
+    state.perfectGames+=1;
+    checkAchievements();
   }
-});
 
-// Add mission reward on a successful scenario interaction.
-$("#scenarioStage")?.addEventListener("click", event => {
-  if (event.target.closest("[data-scenario-choice]")) {
-    completeActionMission("scenario");
-  }
-});
+  const cardMap={
+    kana:"kana_explorer",
+    match:"word_collector",
+    typing:"typing_master",
+    sentence:"grammar_builder",
+    quiz:"quiz_champion"
+  };
 
+  if(cardMap[gameId]) unlockCard(cardMap[gameId]);
 
-/* =========================================================
-   37. INITIALIZATION
-   ========================================================= */
-
-function initializeApp() {
-  // Restore theme and preferences.
-  applyTheme(state.theme);
-  renderSettings();
-
-  // Initialize daily mission state.
-  resetDailyMissionsIfNeeded();
-
-  // Restore profile and dashboard.
-  updateIdentity();
-  updateDashboard();
-
-  // Initialize learning content.
-  renderKana();
-  renderKanji();
-  renderGrammar();
-  renderVocabulary();
-  renderLevels();
-
-  // Initialize library.
-  renderLibrary();
-
-  // Initialize arcade.
-  renderGames();
-
-  // Initialize Japan Life.
-  renderScenarios();
-
-  // Initialize memes.
-  renderMemeContent();
-
-  // Initialize achievements and progress.
+  updateQuestProgress();
+  saveState();
+  renderCollection();
   renderAchievements();
-  renderProgress();
-  renderProfile();
-  renderMissions();
-
-  // Date and dashboard.
-  renderDailyWord();
-  renderHomeMissions();
-
-  // Initial page.
-  navigate("home");
-
-  // Set initial active tabs.
-  academyTab("path");
-  memeTab("slang");
-
-  console.log("%c🍡 KLEPON CLUB ONLINE", "color:#c4b5fd;font-size:18px;font-weight:bold");
-  console.log("Japanese learning system initialized.");
 }
 
-initializeApp();
+const gameTitles={
+  kana:"Kana Battle",
+  match:"Word Match",
+  typing:"Typing Dojo",
+  sentence:"Sentence Builder",
+  quiz:"Wibu Knowledge Quiz",
+  flashcard:"Flashcard Rush",
+  listening:"Listening Quest",
+  dailyboss:"Daily Boss"
+};
+
+
+/* =========================================================
+   4. NAVIGATION
+   ========================================================= */
+
+const pageNames={
+  home:"Home",
+  arcade:"Klepon Arcade",
+  academy:"Academy",
+  simulator:"Japan Simulator",
+  dictionary:"Dictionary",
+  quests:"Daily Quests",
+  collection:"Collection",
+  achievements:"Achievements",
+  settings:"Settings",
+  game:"Game Session"
+};
+
+function navigate(page){
+  const target=$("#page-"+page);
+  if(!target) return;
+
+  $$(".page").forEach(p=>p.classList.remove("active"));
+  target.classList.add("active");
+
+  $$(".nav-item").forEach(item=>{
+    item.classList.toggle("active",item.dataset.page===page);
+  });
+
+  $("#pageTitle").textContent=pageNames[page] || page;
+
+  $("#sidebar").classList.remove("open");
+  window.scrollTo({top:0,behavior:"smooth"});
+
+  if(page==="home") updateDashboard();
+  if(page==="quests") renderFullQuests();
+  if(page==="collection") renderCollection();
+  if(page==="achievements") renderAchievements();
+  if(page==="dictionary") renderDictionary();
+}
+
+function openGamePage(){
+  navigate("game");
+}
+
+function returnToArcade(){
+  stopGameTimer();
+  navigate("arcade");
+}
+
+document.addEventListener("click",event=>{
+  const nav=event.target.closest("[data-page]");
+  if(nav){
+    event.preventDefault();
+    navigate(nav.dataset.page);
+  }
+
+  const game=event.target.closest("[data-game]");
+  if(game){
+    startGame(game.dataset.game);
+  }
+
+  const lesson=event.target.closest("[data-lesson]");
+  if(lesson){
+    openLesson(lesson.dataset.lesson);
+  }
+
+  const scenario=event.target.closest("[data-scenario]");
+  if(scenario){
+    openScenario(scenario.dataset.scenario);
+  }
+});
+
+$("#mobileMenu").addEventListener("click",()=>{
+  $("#sidebar").classList.toggle("open");
+});
+
+$("#backToArcade").addEventListener("click",returnToArcade);
+
+document.addEventListener("click",event=>{
+  if(window.innerWidth>850) return;
+  if(!event.target.closest("#sidebar") && !event.target.closest("#mobileMenu")){
+    $("#sidebar").classList.remove("open");
+  }
+});
+
+
+/* =========================================================
+   5. DASHBOARD
+   ========================================================= */
+
+function updateDashboard(){
+  const level=getLevel(state.xp);
+  const progress=getLevelProgress();
+
+  $("#welcomeName").textContent=state.name || "Japanese learner";
+  $("#topXP").textContent=state.xp+" XP";
+  $("#streakCount").textContent=state.streak;
+
+  $("#homeXP").textContent=state.xp+" XP";
+  $("#homeStreak").textContent=state.streak+" Days";
+  $("#homeActivities").textContent=state.activities;
+  $("#homeLevel").textContent="Lv. "+level;
+  $("#homeRank").textContent=getRank(level);
+
+  $("#levelBadge").textContent=level;
+  $("#levelName").textContent=getRank(level);
+  $("#levelProgressText").textContent=progress+" / 100 XP to next level";
+  $("#levelProgressBar").style.width=progress+"%";
+  $("#levelProgressPercent").textContent=progress+"%";
+
+  renderHomeQuests();
+  renderRecentActivities();
+}
+
+function renderRecentActivities(){
+  const container=$("#recentActivities");
+  if(!container) return;
+
+  if(!state.history.length){
+    container.innerHTML='<div class="empty-state">Belum ada aktivitas. Ayo mulai petualanganmu!</div>';
+    return;
+  }
+
+  container.innerHTML=state.history.slice(0,5).map(item=>`
+    <div class="recent-item">
+      <div class="recent-item-icon">${escapeHTML(item.icon)}</div>
+      <div class="recent-item-details">
+        <strong>${escapeHTML(item.title)}</strong>
+        <span>${escapeHTML(item.date)}</span>
+      </div>
+      <div class="recent-xp">+${item.xp} XP</div>
+    </div>
+  `).join("");
+}
+
+
+/* =========================================================
+   6. DAILY QUEST SYSTEM
+   ========================================================= */
+
+function getQuestDefinitions(){
+  const date=todayKey();
+  const seed=Number(date.replaceAll("-",""));
+
+  return [
+    {
+      id:"play",
+      icon:"🎮",
+      title:"Warm-up Player",
+      description:"Selesaikan satu permainan.",
+      goal:1,
+      reward:20,
+      progress:state.completedQuests.includes(date+"_play")?1:0
+    },
+    {
+      id:"learn",
+      icon:"📚",
+      title:"Knowledge Seeker",
+      description:"Kumpulkan setidaknya 30 XP hari ini.",
+      goal:30,
+      reward:25,
+      progress:state.history
+        .filter(item=>item.date && item.xp)
+        .slice(0,20)
+        .reduce((sum,item)=>sum+item.xp,0)>=30?30:0
+    },
+    {
+      id:"explore",
+      icon:"🌸",
+      title:"Little Explorer",
+      description:"Selesaikan satu Japan Simulator.",
+      goal:1,
+      reward:25,
+      progress:state.completedQuests.includes(date+"_explore")?1:0
+    }
+  ];
+}
+
+function updateQuestProgress(){
+  const date=todayKey();
+  const quests=getQuestDefinitions();
+
+  if(state.completedGames && Object.values(state.completedGames).reduce((a,b)=>a+b,0)>0){
+    if(!state.completedQuests.includes(date+"_play")){
+      state.completedQuests.push(date+"_play");
+    }
+  }
+
+  quests.forEach(quest=>{
+    if(quest.progress>=quest.goal && !state.completedQuests.includes(date+"_"+quest.id)){
+      state.completedQuests.push(date+"_"+quest.id);
+    }
+  });
+
+  saveState();
+  renderHomeQuests();
+  renderFullQuests();
+}
+
+function renderHomeQuests(){
+  const container=$("#homeQuestList");
+  if(!container) return;
+
+  const quests=getQuestDefinitions();
+
+  container.innerHTML=quests.map(q=>{
+    const done=state.completedQuests.includes(todayKey()+"_"+q.id);
+    return `
+      <div class="quest-item">
+        <div class="quest-icon">${q.icon}</div>
+        <div class="quest-details">
+          <strong>${q.title}</strong>
+          <span>${q.description}</span>
+        </div>
+        <div class="quest-status">${done?"✓ DONE":"+"+q.reward+" XP"}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderFullQuests(){
+  const container=$("#fullQuestList");
+  if(!container) return;
+
+  const quests=getQuestDefinitions();
+
+  container.innerHTML=quests.map(q=>{
+    const done=state.completedQuests.includes(todayKey()+"_"+q.id);
+    const progress=done?100:Math.min(100,(q.progress/q.goal)*100);
+
+    return `
+      <div class="full-quest-item">
+        <h3>${q.icon} ${q.title}</h3>
+        <p>${q.description}</p>
+        <div class="quest-progress-track">
+          <div class="quest-progress-fill" style="width:${progress}%"></div>
+        </div>
+        <div class="quest-bottom">
+          <span>${done?"Completed":Math.round(progress)+"% complete"}</span>
+          <strong>${done?"✓ CLAIMED":"+"+q.reward+" XP"}</strong>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+
+/* =========================================================
+   7. ARCADE FILTERS
+   ========================================================= */
+
+$("#arcadeFilters").addEventListener("click",event=>{
+  const button=event.target.closest("[data-filter]");
+  if(!button) return;
+
+  $$("#arcadeFilters .filter-button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+
+  const filter=button.dataset.filter;
+
+  $$(".game-card").forEach(card=>{
+    const show=filter==="all" || card.dataset.category===filter;
+    card.classList.toggle("filtered-out",!show);
+  });
+});
+
+
+/* =========================================================
+   8. GAME ENGINE
+   ========================================================= */
+
+let gameTimer=null;
+let currentGame=null;
+let gameData={};
+
+function stopGameTimer(){
+  if(gameTimer){
+    clearInterval(gameTimer);
+    gameTimer=null;
+  }
+}
+
+function startGame(id){
+  stopGameTimer();
+  currentGame=id;
+  openGamePage();
+
+  const container=$("#gameContainer");
+  if(!container) return;
+
+  const gameMap={
+    kana:startKanaBattle,
+    match:startWordMatch,
+    typing:startTypingDojo,
+    sentence:startSentenceBuilder,
+    quiz:startKnowledgeQuiz,
+    flashcard:startFlashcards,
+    listening:startListeningQuest,
+    dailyboss:startDailyBoss
+  };
+
+  if(gameMap[id]){
+    gameMap[id]();
+  }else{
+    container.innerHTML='<div class="game-result"><h2>Game not found</h2><button class="game-action" id="exitUnknown">Back</button></div>';
+    $("#exitUnknown").addEventListener("click",returnToArcade);
+  }
+}
+
+function gameHeader(title,score="",timer=""){
+  return `
+    <div class="game-header">
+      <h2>${title}</h2>
+      <div style="display:flex;gap:8px">
+        ${score?`<div class="game-score">${score}</div>`:""}
+        ${timer?`<div class="game-timer">${timer}</div>`:""}
+      </div>
+    </div>
+  `;
+}
+
+function gameResult(title,score,total,description,rewardIcon="🏆"){
+  stopGameTimer();
+
+  const container=$("#gameContainer");
+  const perfect=score>=total;
+
+  container.innerHTML=`
+    <div class="game-result">
+      <div class="game-result-emoji">${perfect?"🏆":rewardIcon}</div>
+      <div class="eyebrow">SESSION COMPLETE</div>
+      <h2>${title}</h2>
+      <div class="result-score">${score} / ${total}</div>
+      <p>${description}</p>
+      <button class="game-action" id="playAgain">Play again ↻</button>
+      <button class="back-button" id="gameBack" style="margin-left:8px">Arcade</button>
+    </div>
+  `;
+
+  completeGame(currentGame,score,total,rewardIcon);
+
+  $("#playAgain").addEventListener("click",()=>startGame(currentGame));
+  $("#gameBack").addEventListener("click",returnToArcade);
+}
+
+
+/* =========================================================
+   9. KANA BATTLE
+   ========================================================= */
+
+function startKanaBattle(){
+  gameData={score:0,index:0,total:10,answered:false};
+
+  const pool=shuffle(kanaData);
+
+  function render(){
+    if(gameData.index>=gameData.total){
+      gameResult(
+        "Kana Battle Complete!",
+        gameData.score,
+        gameData.total,
+        "Kamu sudah berlatih mengenali karakter Hiragana. Terus ulangi sampai hafal!"
+      );
+      return;
+    }
+
+    const question=pool[gameData.index];
+    const options=shuffle([
+      question[1],
+      ...shuffle(kanaData.filter(x=>x[0]!==question[0])).slice(0,3).map(x=>x[1])
+    ]);
+
+    $("#gameContainer").innerHTML=`
+      ${gameHeader("⚔️ Kana Battle","Score: "+gameData.score,"Question "+(gameData.index+1)+"/10")}
+      <div class="game-question">
+        <div class="question-label">WHAT IS THIS CHARACTER?</div>
+        <span class="question-main">${question[0]}</span>
+        <p>Pilih cara baca yang benar.</p>
+      </div>
+      <div class="answer-grid">
+        ${options.map((o,i)=>`<button class="answer-button" data-answer="${i}">${o}</button>`).join("")}
+      </div>
+      <div class="game-feedback" id="gameFeedback">Pilih jawabanmu!</div>
+    `;
+
+    $$(".answer-button").forEach((button,i)=>{
+      button.addEventListener("click",()=>{
+        if(gameData.answered) return;
+        gameData.answered=true;
+
+        const correct=options[i]===question[1];
+        if(correct){
+          gameData.score++;
+          playSound("correct");
+        }else{
+          playSound("wrong");
+        }
+
+        $$(".answer-button").forEach((b,index)=>{
+          b.disabled=true;
+          if(options[index]===question[1]) b.classList.add("correct");
+          else if(index===i) b.classList.add("wrong");
+        });
+
+        $("#gameFeedback").textContent=correct
+          ?"✓ Correct! "+question[0]+" dibaca "+question[1]+"."
+          :"Belum tepat. "+question[0]+" dibaca "+question[1]+".";
+
+        const next=document.createElement("button");
+        next.className="game-action";
+        next.textContent="Next question →";
+        next.addEventListener("click",()=>{
+          gameData.index++;
+          gameData.answered=false;
+          render();
+        });
+        $("#gameContainer").appendChild(next);
+      });
+    });
+  }
+
+  render();
+}
+
+
+/* =========================================================
+   10. WORD MATCH
+   ========================================================= */
+
+function startWordMatch(){
+  const selected=shuffle(vocabulary).slice(0,5);
+  const left=selected.map(v=>v.jp);
+  const right=shuffle(selected.map(v=>v.meaning));
+
+  gameData={
+    selected,
+    matched:[],
+    selectedLeft:null,
+    attempts:0
+  };
+
+  function render(){
+    const done=gameData.matched.length===5;
+
+    $("#gameContainer").innerHTML=`
+      ${gameHeader("🧩 Word Match","Matched: "+gameData.matched.length+"/5")}
+      <p style="color:var(--muted);font-size:11px;margin-bottom:17px">
+        Klik satu kata Jepang, lalu klik arti yang sesuai.
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${left.map(word=>`
+            <button class="word-choice" data-left="${escapeHTML(word)}"
+              ${gameData.matched.includes(word)?"disabled":""}
+              style="${gameData.matched.includes(word)?"opacity:.35;":""}
+              ${gameData.selectedLeft===word?"border-color:var(--primary);background:var(--primary-soft);":""}">
+              ${escapeHTML(word)}
+            </button>
+          `).join("")}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${right.map(word=>`
+            <button class="word-choice" data-right="${escapeHTML(word)}"
+              ${gameData.matched.some(jp=>gameData.selected.find(v=>v.jp===jp)?.meaning===word)?"disabled":""}>
+              ${escapeHTML(word)}
+            </button>
+          `).join("")}
+        </div>
+      </div>
+      <div class="game-feedback" id="matchFeedback">${done?"Excellent!": "Attempts: "+gameData.attempts}</div>
+    `;
+
+    $$("[data-left]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        gameData.selectedLeft=button.dataset.left;
+        render();
+      });
+    });
+
+    $$("[data-right]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        if(!gameData.selectedLeft){
+          toast("Pilih kata Jepang terlebih dahulu!");
+          return;
+        }
+
+        gameData.attempts++;
+        const match=gameData.selected.find(v=>v.jp===gameData.selectedLeft);
+
+        if(match && match.meaning===button.dataset.right){
+          gameData.matched.push(match.jp);
+          gameData.selectedLeft=null;
+          playSound("correct");
+        }else{
+          gameData.selectedLeft=null;
+          playSound("wrong");
+          toast("Belum cocok. Coba lagi!");
+        }
+
+        render();
+
+        if(gameData.matched.length===5){
+          setTimeout(()=>{
+            gameResult("Word Match Complete!",5,5,"Semua kosakata berhasil dipasangkan.");
+          },350);
+        }
+      });
+    });
+  }
+
+  render();
+}
+
+
+/* =========================================================
+   11. TYPING DOJO
+   ========================================================= */
+
+function startTypingDojo(){
+  const words=shuffle(vocabulary).slice(0,8);
+
+  gameData={words,index:0,score:0};
+
+  function render(){
+    if(gameData.index>=words.length){
+      gameResult("Typing Dojo Complete!",gameData.score,words.length,
+        "Semakin sering latihan, semakin mudah mengingat kosakata Jepang.","⌨️");
+      return;
+    }
+
+    const word=words[gameData.index];
+
+    $("#gameContainer").innerHTML=`
+      ${gameHeader("⌨️ Typing Dojo","Correct: "+gameData.score,"Word "+(gameData.index+1)+"/8")}
+      <div class="game-question">
+        <div class="question-label">TYPE THE ROMAJI</div>
+        <span class="question-main">${word.jp}</span>
+        <p>Artinya: ${word.meaning}</p>
+      </div>
+      <input class="typing-input" id="typingAnswer" type="text" autocomplete="off" autocapitalize="off" placeholder="Ketik romaji di sini...">
+      <div class="game-feedback" id="typingFeedback">Contoh: ありがとう → arigatou</div>
+      <button class="game-action" id="submitTyping">Check answer →</button>
+    `;
+
+    const input=$("#typingAnswer");
+    input.focus();
+
+    function submit(){
+      const answer=input.value.trim().toLowerCase();
+      if(!answer) return;
+
+      const correct=answer===word.romaji.toLowerCase();
+
+      if(correct){
+        gameData.score++;
+        $("#typingFeedback").textContent="✓ Correct! "+word.romaji;
+        playSound("correct");
+      }else{
+        $("#typingFeedback").textContent="Jawaban benar: "+word.romaji;
+        playSound("wrong");
+      }
+
+      $("#submitTyping").disabled=true;
+
+      const next=document.createElement("button");
+      next.className="game-action";
+      next.textContent="Next →";
+      next.addEventListener("click",()=>{
+        gameData.index++;
+        render();
+      });
+
+      $("#gameContainer").appendChild(next);
+    }
+
+    $("#submitTyping").addEventListener("click",submit);
+    input.addEventListener("keydown",event=>{
+      if(event.key==="Enter") submit();
+    });
+  }
+
+  render();
+}
+
+
+/* =========================================================
+   12. SENTENCE BUILDER
+   ========================================================= */
+
+function startSentenceBuilder(){
+  const pool=shuffle(sentences).slice(0,5);
+
+  gameData={pool,index:0,score:0,chosen:[]};
+
+  function render(){
+    if(gameData.index>=pool.length){
+      gameResult("Sentence Builder Complete!",gameData.score,pool.length,
+        "Kamu berhasil berlatih menyusun kalimat bahasa Jepang.","💬");
+      return;
+    }
+
+    const item=pool[gameData.index];
+    const options=shuffle(item.chunks);
+
+    $("#gameContainer").innerHTML=`
+      ${gameHeader("💬 Sentence Builder","Correct: "+gameData.score,"Round "+(gameData.index+1)+"/5")}
+      <div class="game-question">
+        <div class="question-label">BUILD THE SENTENCE</div>
+        <p>${item.translation}</p>
+      </div>
+      <div class="game-feedback" id="sentenceAnswer" style="min-height:55px;font-size:13px">
+        ${gameData.chosen.length?gameData.chosen.join(" "):"Pilih potongan kata di bawah."}
+      </div>
+      <div class="answer-grid">
+        ${options.map((part,i)=>`
+          <button class="answer-button" data-chunk="${i}">${part}</button>
+        `).join("")}
+      </div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <button class="game-action" id="checkSentence">Check sentence</button>
+        <button class="back-button" id="clearSentence">Reset</button>
+      </div>
+      <div class="game-feedback" id="sentenceFeedback">Susun kata sesuai pola kalimat Jepang.</div>
+    `;
+
+    $$(".answer-button").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const part=options[Number(button.dataset.chunk)];
+        if(gameData.chosen.includes(part)) return;
+
+        gameData.chosen.push(part);
+        button.disabled=true;
+        $("#sentenceAnswer").textContent=gameData.chosen.join(" ");
+      });
+    });
+
+    $("#clearSentence").addEventListener("click",()=>{
+      gameData.chosen=[];
+      render();
+    });
+
+    $("#checkSentence").addEventListener("click",()=>{
+      const answer=gameData.chosen.join("");
+      const correct=answer===item.answer;
+
+      if(correct){
+        gameData.score++;
+        playSound("correct");
+      }else{
+        playSound("wrong");
+      }
+
+      $("#sentenceFeedback").textContent=correct
+        ?"✓ "+item.explanation
+        :"Belum tepat. Jawaban: "+item.answer+". "+item.explanation;
+
+      $("#checkSentence").disabled=true;
+
+      const next=document.createElement("button");
+      next.className="game-action";
+      next.textContent="Next sentence →";
+      next.addEventListener("click",()=>{
+        gameData.index++;
+        gameData.chosen=[];
+        render();
+      });
+      $("#gameContainer").appendChild(next);
+    });
+  }
+
+  render();
+}
+
+
+/* =========================================================
+   13. KNOWLEDGE QUIZ
+   ========================================================= */
+
+function startKnowledgeQuiz(){
+  const questions=shuffle(quizQuestions).slice(0,8);
+  gameData={questions,index:0,score:0,answered:false};
+
+  function render(){
+    if(gameData.index>=questions.length){
+      gameResult("Knowledge Quiz Complete!",gameData.score,questions.length,
+        "Pengetahuan bahasa Jepangmu semakin bertambah.","🧠");
+      return;
+    }
+
+    const q=questions[gameData.index];
+
+    $("#gameContainer").innerHTML=`
+      ${gameHeader("🧠 Wibu Knowledge Quiz","Score: "+gameData.score,"Question "+(gameData.index+1)+"/8")}
+      <div class="game-question">
+        <div class="question-label">THINK CAREFULLY</div>
+        <span class="question-main" style="font-size:24px">${q.q}</span>
+      </div>
+      <div class="answer-grid">
+        ${q.options.map((o,i)=>`
+          <button class="answer-button" data-quiz="${i}">${o}</button>
+        `).join("")}
+      </div>
+      <div class="game-feedback" id="quizFeedback">Pilih satu jawaban.</div>
+    `;
+
+    $$("[data-quiz]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        if(gameData.answered) return;
+        gameData.answered=true;
+
+        const choice=Number(button.dataset.quiz);
+        const correct=choice===q.answer;
+
+        if(correct){
+          gameData.score++;
+          playSound("correct");
+        }else{
+          playSound("wrong");
+        }
+
+        $$("[data-quiz]").forEach(b=>{
+          b.disabled=true;
+          const index=Number(b.dataset.quiz);
+          if(index===q.answer) b.classList.add("correct");
+          else if(index===choice) b.classList.add("wrong");
+        });
+
+        $("#quizFeedback").textContent=(correct?"✓ Correct! ":"✗ Not quite. ")+q.explain;
+
+        const next=document.createElement("button");
+        next.className="game-action";
+        next.textContent="Continue →";
+        next.addEventListener("click",()=>{
+          gameData.index++;
+          gameData.answered=false;
+          render();
+        });
+
+        $("#gameContainer").appendChild(next);
+      });
+    });
+  }
+
+  render();
+}
+
+
+/* =========================================================
+   14. FLASHCARD RUSH
+   ========================================================= */
+
+function startFlashcards(){
+  gameData={index:0,known:0,shown:false,deck:shuffle(flashcards).slice(0,10)};
+
+  function render(){
+    if(gameData.index>=gameData.deck.length){
+      gameResult("Flashcard Rush Complete!",gameData.known,gameData.deck.length,
+        "Kamu menandai "+gameData.known+" kartu sebagai kata yang sudah kamu ingat.","🎴");
+      return;
+    }
+
+    const card=gameData.deck[gameData.index];
+
+    $("#gameContainer").innerHTML=`
+      ${gameHeader("🎴 Flashcard Rush","Remembered: "+gameData.known,"Card "+(gameData.index+1)+"/10")}
+      <button id="flipCard" style="
+        width:100%;min-height:220px;border-radius:20px;
+        background:linear-gradient(140deg,var(--primary),var(--secondary));
+        color:white;padding:25px;margin-bottom:18px;
+        font-family:serif;font-size:45px;font-weight:800;
+      ">
+        ${gameData.shown?escapeHTML(card.back):escapeHTML(card.front)}
+        <div style="font-family:DM Sans,sans-serif;font-size:11px;margin-top:16px;opacity:.8">
+          ${gameData.shown?escapeHTML(card.extra):"Click to reveal meaning"}
+        </div>
+      </button>
+      <div class="answer-grid">
+        <button class="answer-button" id="dontKnow">Need practice</button>
+        <button class="answer-button" id="knowCard">I remember ✓</button>
+      </div>
+      <div class="game-feedback">Tidak perlu buru-buru. Fokus memahami arti kata.</div>
+    `;
+
+    $("#flipCard").addEventListener("click",()=>{
+      gameData.shown=!gameData.shown;
+      render();
+    });
+
+    $("#dontKnow").addEventListener("click",()=>{
+      gameData.index++;
+      gameData.shown=false;
+      render();
+    });
+
+    $("#knowCard").addEventListener("click",()=>{
+      gameData.known++;
+      gameData.index++;
+      gameData.shown=false;
+      render();
+    });
+  }
+
+  render();
+}
+
+
+/* =========================================================
+   15. LISTENING QUEST
+   ========================================================= */
+
+function startListeningQuest(){
+  const questions=shuffle(vocabulary).slice(0,6);
+  gameData={questions,index:0,score:0};
+
+  if(!("speechSynthesis" in window)){
+    $("#gameContainer").innerHTML=`
+      <div class="game-result">
+        <div class="game-result-emoji">🎧</div>
+        <h2>Audio unavailable</h2>
+        <p>Browser ini belum mendukung fitur text-to-speech.</p>
+        <button class="game-action" id="listeningBack">Back to Arcade</button>
+      </div>
+    `;
+    $("#listeningBack").addEventListener("click",returnToArcade);
+    return;
+  }
+
+  function speak(text){
+    speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(text);
+    utterance.lang="ja-JP";
+    utterance.rate=.8;
+    speechSynthesis.speak(utterance);
+  }
+
+  function render(){
+    if(gameData.index>=questions.length){
+      gameResult("Listening Quest Complete!",gameData.score,questions.length,
+        "Latihan mendengarkan membantu mengenali bunyi kata Jepang.","🎧");
+      return;
+    }
+
+    const q=questions[gameData.index];
+    const options=shuffle([
+      q,
+      ...shuffle(vocabulary.filter(v=>v.jp!==q.jp)).slice(0,3)
+    ]);
+
+    $("#gameContainer").innerHTML=`
+      ${gameHeader("🎧 Listening Quest","Score: "+gameData.score,"Question "+(gameData.index+1)+"/6")}
+      <div class="game-question">
+        <div class="question-label">LISTEN CAREFULLY</div>
+        <span class="question-main">🔊</span>
+        <p>Dengarkan pelafalan, lalu pilih kata yang benar.</p>
+        <button class="game-action" id="playAudio">Play pronunciation</button>
+      </div>
+      <div class="answer-grid">
+        ${options.map((o,i)=>`
+          <button class="answer-button" data-listen="${i}">${o.meaning}</button>
+        `).join("")}
+      </div>
+      <div class="game-feedback" id="listenFeedback">Tekan tombol audio untuk mendengarkan.</div>
+    `;
+
+    $("#playAudio").addEventListener("click",()=>speak(q.jp));
+
+    $$("[data-listen]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const choice=options[Number(button.dataset.listen)];
+        const correct=choice.jp===q.jp;
+
+        if(correct){
+          gameData.score++;
+          playSound("correct");
+        }else{
+          playSound("wrong");
+        }
+
+        $$("[data-listen]").forEach(b=>b.disabled=true);
+
+        $("#listenFeedback").textContent=correct
+          ?"✓ "+q.jp+" — "+q.romaji
+          :"Jawaban: "+q.jp+" ("+q.romaji+")";
+
+        const next=document.createElement("button");
+        next.className="game-action";
+        next.textContent="Next →";
+        next.addEventListener("click",()=>{
+          gameData.index++;
+          render();
+        });
+        $("#gameContainer").appendChild(next);
+      });
+    });
+  }
+
+  render();
+}
+
+
+/* =========================================================
+   16. DAILY BOSS
+   ========================================================= */
+
+function startDailyBoss(){
+  const pool=shuffle([
+    ...quizQuestions.map(q=>({
+      question:q.q,
+      options:q.options,
+      answer:q.answer,
+      explain:q.explain
+    })),
+    ...vocabulary.map(v=>({
+      question:"Apa arti "+v.jp+" ("+v.romaji+")?",
+      options:shuffle([
+        v.meaning,
+        ...shuffle(vocabulary.filter(x=>x.jp!==v.jp)).slice(0,3).map(x=>x.meaning)
+      ]),
+      answer:0,
+      explain:v.jp+" berarti "+v.meaning+"."
+    }))
+  ]).slice(0,10);
+
+  gameData={pool,index:0,score:0};
+
+  function render(){
+    if(gameData.index>=pool.length){
+      gameResult("Daily Boss Defeated!",gameData.score,pool.length,
+        "Kamu berhasil menghadapi tantangan campuran Klepon Arcade.","👹");
+      return;
+    }
+
+    const q=pool[gameData.index];
+
+    $("#gameContainer").innerHTML=`
+      ${gameHeader("👹 Daily Boss","Score: "+gameData.score,"Round "+(gameData.index+1)+"/10")}
+      <div class="game-question">
+        <div class="question-label">BOSS CHALLENGE</div>
+        <span class="question-main">⚔️</span>
+        <p>${q.question}</p>
+      </div>
+      <div class="answer-grid">
+        ${q.options.map((o,i)=>`
+          <button class="answer-button" data-boss="${i}">${o}</button>
+        `).join("")}
+      </div>
+      <div class="game-feedback" id="bossFeedback">Think fast. Choose wisely.</div>
+    `;
+
+    $$("[data-boss]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const index=Number(button.dataset.boss);
+        const correct=index===q.answer;
+
+        if(correct){
+          gameData.score++;
+          playSound("correct");
+        }else{
+          playSound("wrong");
+        }
+
+        $$("[data-boss]").forEach(b=>{
+          b.disabled=true;
+          if(Number(b.dataset.boss)===q.answer) b.classList.add("correct");
+          else if(b===button) b.classList.add("wrong");
+        });
+
+        $("#bossFeedback").textContent=(correct?"✓ Correct! ":"✗ Wrong! ")+q.explain;
+
+        const next=document.createElement("button");
+        next.className="game-action";
+        next.textContent="Next round →";
+        next.addEventListener("click",()=>{
+          gameData.index++;
+          render();
+        });
+        $("#gameContainer").appendChild(next);
+      });
+    });
+  }
+
+  render();
+}
+
+
+/* =========================================================
+   17. ACADEMY LESSONS
+   ========================================================= */
+
+function openLesson(id){
+  const lesson=lessons[id];
+  if(!lesson) return;
+
+  navigate("academy");
+
+  const container=$("#lessonContent");
+  container.classList.remove("hidden");
+
+  container.innerHTML=`
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">ACADEMY LESSON</div>
+        <h3>${lesson.title}</h3>
+      </div>
+      <button class="text-button" id="closeLesson">Close ×</button>
+    </div>
+    <h2 style="font-size:21px;margin-bottom:9px">${lesson.subtitle}</h2>
+    <p style="font-size:11px;color:var(--muted);line-height:1.8;margin-bottom:20px">
+      ${lesson.intro}
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:9px">
+      ${lesson.points.map(point=>`
+        <div style="padding:13px;border-radius:12px;background:var(--surface-soft);text-align:center">
+          <strong style="display:block;font-family:serif;font-size:24px">${escapeHTML(point[0])}</strong>
+          <span style="font-size:9px;color:var(--muted)">${escapeHTML(point[1])}</span>
+        </div>
+      `).join("")}
+    </div>
+    <div class="learning-tip" style="margin-top:18px">
+      💡 <div><strong>Study tip</strong><p>${lesson.tip}</p></div>
+    </div>
+    <button class="game-action" id="lessonComplete">Mark lesson as studied ✓</button>
+  `;
+
+  $("#closeLesson").addEventListener("click",()=>{
+    container.classList.add("hidden");
+  });
+
+  $("#lessonComplete").addEventListener("click",()=>{
+    const key="lesson_"+id;
+    if(!state.completedGames[key]){
+      state.completedGames[key]=1;
+      awardXP(15,"Studied "+lesson.title,"📚");
+    }else{
+      toast("Kamu sudah menyelesaikan materi ini sebelumnya.");
+    }
+    unlockCard("first_steps");
+    updateQuestProgress();
+  });
+
+  container.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+
+/* =========================================================
+   18. JAPAN SIMULATOR
+   ========================================================= */
+
+function openScenario(id){
+  const scenario=scenarios[id];
+  if(!scenario) return;
+
+  navigate("simulator");
+
+  const container=$("#scenarioContent");
+  container.classList.remove("hidden");
+
+  let index=0;
+  let score=0;
+
+  function render(){
+    if(index>=scenario.steps.length){
+      state.scenarios++;
+      unlockCard("traveler");
+
+      awardXP(25,"Completed "+scenario.title,"🌸");
+      updateQuestProgress();
+      checkAchievements();
+
+      container.innerHTML=`
+        <div class="game-result">
+          <div class="game-result-emoji">${scenario.emoji}</div>
+          <h2>Scenario completed!</h2>
+          <p>${scenario.title} berhasil diselesaikan.</p>
+          <div class="result-score">${score}/${scenario.steps.length}</div>
+          <button class="game-action" id="closeScenario">Back to scenarios</button>
+        </div>
+      `;
+
+      $("#closeScenario").addEventListener("click",()=>{
+        container.classList.add("hidden");
+      });
+
+      return;
+    }
+
+    const step=scenario.steps[index];
+
+    container.innerHTML=`
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">JAPAN SIMULATOR • ${index+1}/${scenario.steps.length}</div>
+          <h3>${scenario.emoji} ${scenario.title}</h3>
+        </div>
+        <button class="text-button" id="exitScenario">Exit ×</button>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:18px">${scenario.intro}</p>
+      <div class="game-question">
+        <div class="question-label">${step.speaker}</div>
+        <span class="question-main" style="font-size:29px">${step.jp}</span>
+        <p>${step.romaji}</p>
+        <p style="margin-top:8px;color:var(--primary)">"${step.meaning}"</p>
+      </div>
+      <strong style="font-size:11px;display:block;margin-bottom:12px">What would you say?</strong>
+      <div class="answer-grid">
+        ${step.options.map((o,i)=>`
+          <button class="answer-button" data-scenario-answer="${i}">
+            <strong>${o[0]}</strong>
+            <div style="font-size:9px;color:var(--muted);margin-top:5px">${o[1]}</div>
+          </button>
+        `).join("")}
+      </div>
+      <div class="game-feedback" id="scenarioFeedback">Pilih respons yang paling sesuai.</div>
+    `;
+
+    $("#exitScenario").addEventListener("click",()=>{
+      container.classList.add("hidden");
+    });
+
+    $$("[data-scenario-answer]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const choice=Number(button.dataset.scenarioAnswer);
+        const correct=choice===step.correct;
+
+        if(correct){
+          score++;
+          playSound("correct");
+        }else{
+          playSound("wrong");
+        }
+
+        $$("[data-scenario-answer]").forEach(b=>b.disabled=true);
+
+        $("#scenarioFeedback").textContent=(correct?"✓ Correct! ":"Not quite. ")+step.response;
+
+        const next=document.createElement("button");
+        next.className="game-action";
+        next.textContent="Continue →";
+        next.addEventListener("click",()=>{
+          index++;
+          render();
+        });
+        container.appendChild(next);
+      });
+    });
+  }
+
+  render();
+  container.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+
+/* =========================================================
+   19. DICTIONARY
+   ========================================================= */
+
+let dictionaryFilter="all";
+
+function renderDictionary(){
+  const container=$("#dictionaryList");
+  if(!container) return;
+
+  const search=$("#dictionarySearch").value.trim().toLowerCase();
+
+  const filtered=vocabulary.filter(v=>{
+    const matchesSearch=[
+      v.jp,v.romaji,v.meaning
+    ].some(value=>value.toLowerCase().includes(search));
+
+    const matchesCategory=dictionaryFilter==="all" || v.category===dictionaryFilter;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  if(!filtered.length){
+    container.innerHTML='<div class="empty-state">Tidak ditemukan. Coba kata lain!</div>';
+    return;
+  }
+
+  container.innerHTML=filtered.map(v=>`
+    <div class="dictionary-item">
+      <div class="dictionary-japanese">${v.jp}</div>
+      <div class="dictionary-romaji">${v.romaji}</div>
+      <div class="dictionary-meaning">${v.meaning}</div>
+      <span class="dictionary-category">${v.category.toUpperCase()}</span>
+    </div>
+  `).join("");
+}
+
+$("#dictionarySearch").addEventListener("input",renderDictionary);
+
+$("#clearDictionary").addEventListener("click",()=>{
+  $("#dictionarySearch").value="";
+  renderDictionary();
+});
+
+$("#dictionaryFilters").addEventListener("click",event=>{
+  const button=event.target.closest("[data-dict-filter]");
+  if(!button) return;
+
+  $$("#dictionaryFilters .filter-button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+
+  dictionaryFilter=button.dataset.dictFilter;
+  renderDictionary();
+});
+
+
+/* =========================================================
+   20. COLLECTION & ACHIEVEMENTS
+   ========================================================= */
+
+function renderCollection(){
+  const container=$("#collectionGrid");
+  if(!container) return;
+
+  $("#collectionCount").textContent=state.unlockedCards.length;
+
+  container.innerHTML=cards.map(card=>{
+    const unlocked=state.unlockedCards.includes(card.id);
+
+    return `
+      <div class="collection-card ${unlocked?"":"locked"}">
+        <span>${unlocked?card.icon:"🔒"}</span>
+        <strong>${unlocked?card.name:"Locked Card"}</strong>
+        <small>${unlocked?card.description:"Complete activities to unlock."}</small>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderAchievements(){
+  const container=$("#achievementGrid");
+  if(!container) return;
+
+  container.innerHTML=achievements.map(a=>{
+    const unlocked=state.achievements.includes(a.id);
+
+    return `
+      <div class="achievement-card ${unlocked?"":"locked"}">
+        <div class="achievement-icon">${unlocked?a.icon:"🔒"}</div>
+        <div>
+          <strong>${a.name}</strong>
+          <p>${a.description}</p>
+          <p style="color:var(--primary);font-weight:800">${unlocked?"UNLOCKED":"LOCKED"}</p>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+
+/* =========================================================
+   21. SETTINGS
+   ========================================================= */
+
+function applyTheme(theme){
+  const valid=["default","sakura","matcha","midnight","sunset","ocean"];
+  if(!valid.includes(theme)) theme="default";
+
+  state.theme=theme;
+
+  if(theme==="default"){
+    document.body.removeAttribute("data-theme");
+  }else{
+    document.body.dataset.theme=theme;
+  }
+
+  $$(".theme-option").forEach(button=>{
+    button.classList.toggle("active",button.dataset.theme===theme);
+  });
+
+  saveState();
+}
+
+$$(".theme-option").forEach(button=>{
+  button.addEventListener("click",()=>{
+    applyTheme(button.dataset.theme);
+    toast("Theme changed: "+button.dataset.theme);
+  });
+});
+
+$("#usernameInput").value=state.name;
+
+$("#saveProfile").addEventListener("click",()=>{
+  const name=$("#usernameInput").value.trim();
+
+  if(!name){
+    toast("Nama tidak boleh kosong!");
+    return;
+  }
+
+  state.name=name.slice(0,24);
+  saveState();
+  updateDashboard();
+  toast("Profile updated! Hello, "+state.name+" 👋");
+});
+
+$("#soundToggle").checked=state.sound;
+
+$("#soundToggle").addEventListener("change",event=>{
+  state.sound=event.target.checked;
+  saveState();
+  toast(state.sound?"Sound enabled 🔊":"Sound disabled 🔇");
+});
+
+$("#resetProgress").addEventListener("click",()=>{
+  const overlay=$("#modalOverlay");
+  const box=$("#modalBox");
+
+  overlay.classList.remove("hidden");
+
+  box.innerHTML=`
+    <h2>Reset your progress?</h2>
+    <p>Semua XP, level, streak, kartu, dan riwayat aktivitas akan dihapus dari browser ini. Tindakan ini tidak bisa dibatalkan.</p>
+    <div style="display:flex;gap:9px;justify-content:flex-end">
+      <button class="back-button" id="cancelReset">Cancel</button>
+      <button class="danger-button" id="confirmReset">Reset everything</button>
+    </div>
+  `;
+
+  $("#cancelReset").addEventListener("click",()=>{
+    overlay.classList.add("hidden");
+  });
+
+  $("#confirmReset").addEventListener("click",()=>{
+    stopGameTimer();
+    state=defaultState();
+    saveState();
+    overlay.classList.add("hidden");
+
+    applyTheme("default");
+    $("#usernameInput").value=state.name;
+    $("#soundToggle").checked=true;
+
+    updateDashboard();
+    renderCollection();
+    renderAchievements();
+    toast("Progress has been reset.");
+    navigate("home");
+  });
+});
+
+$("#modalOverlay").addEventListener("click",event=>{
+  if(event.target.id==="modalOverlay"){
+    event.currentTarget.classList.add("hidden");
+  }
+});
+
+$("#profileButton").addEventListener("click",()=>{
+  navigate("settings");
+});
+
+
+/* =========================================================
+   22. INITIALIZATION
+   ========================================================= */
+
+function initialize(){
+  updateStreak();
+  applyTheme(state.theme);
+
+  $("#welcomeName").textContent=state.name;
+  $("#usernameInput").value=state.name;
+  $("#soundToggle").checked=state.sound;
+
+  updateDashboard();
+  renderDictionary();
+  renderCollection();
+  renderAchievements();
+  renderFullQuests();
+  updateQuestProgress();
+
+  console.log(
+    "%c🍡 KLEPON CLUB INITIALIZED",
+    "color:#7565e8;font-size:18px;font-weight:bold"
+  );
+  console.log("Japanese Playground is ready!");
+}
+
+initialize();
+
+
+/* =========================================================
+   END OF KLEPON CLUB CORE ENGINE
+   ========================================================= */
