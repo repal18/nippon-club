@@ -1,121 +1,400 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f5e9">
-  <title>Klepon Club — 日本語クラブ</title>
-  <meta name="description" content="Klepon Club: tempat belajar bahasa dan budaya Jepang dengan cara yang santai, seru, dan bareng-bareng.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#163d32">
+<title>Klepon Club | Japanese Learning Hub</title>
+<style>
+:root {
+  --bg:#f5f5ed;--surface:#fffefa;--text:#20352c;
+  --muted:#78847c;--primary:#287653;--accent:#e8a64b;
+  --line:#e5e9df;--soft:#e9f3e9;--shadow:0 12px 35px #193d3010;
+}
+[data-theme="sakura"]{--primary:#c65d83;--soft:#fbeaf1;--accent:#e8a64b}
+[data-theme="ocean"]{--primary:#2875a4;--soft:#e7f3fb;--accent:#e5a94f}
+[data-theme="lavender"]{--primary:#8062a9;--soft:#f0eafb;--accent:#d4a65e}
+[data-theme="night"]{--bg:#111c19;--surface:#1c2b26;--text:#edf4ed;--muted:#a1b1a7;--line:#33443c;--soft:#263d32;--shadow:0 12px 35px #0004}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;transition:.25s}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1400px;margin:auto;min-height:100vh}
+header{padding:20px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:20px;letter-spacing:1px}
+.logo{width:43px;height:43px;border-radius:15px;background:var(--primary);color:white;display:grid;place-items:center;font-size:24px}
+.brand small{display:block;font-size:10px;letter-spacing:3px;color:var(--muted);font-weight:700}
+.head-actions{display:flex;gap:9px;align-items:center}
+.icon-btn,.secondary{background:var(--surface);border:1px solid var(--line);color:var(--text);padding:10px 13px;border-radius:12px}
+.profile{background:var(--soft);padding:9px 14px;border-radius:14px;font-size:13px;font-weight:800}
+main{padding:10px 5% 60px}
+.hero{background:linear-gradient(120deg,#173f32,#287653);color:white;border-radius:26px;padding:34px;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;overflow:hidden;position:relative}
+.hero:after{content:"日本語";position:absolute;font-size:130px;right:20px;bottom:-35px;color:#ffffff12;font-weight:900}
+.eyebrow{font-size:11px;letter-spacing:3px;font-weight:900;color:#d9d9a4}
+.hero h1{font-size:clamp(29px,5vw,48px);line-height:1.1;margin:13px 0}
+.hero p{color:#e1eee5;line-height:1.8;max-width:570px}
+.hero-stat{align-self:center;background:#ffffff18;border:1px solid #ffffff28;border-radius:20px;padding:20px;z-index:1}
+.hero-stat strong{font-size:36px;display:block}
+.hero-stat span{font-size:12px;color:#dce9df}
+.primary-btn{border:0;background:var(--accent);color:#302717;font-weight:900;padding:13px 18px;border-radius:13px}
+.section{margin-top:32px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:15px}
+.section-head h2{margin:0;font-size:22px}
+.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:20px}
+.stat,.panel,.lesson-card,.game-card,.level-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.stat span{font-size:12px;color:var(--muted)}
+.stat strong{display:block;font-size:25px;margin-top:7px}
+.stat .emoji{font-size:22px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.lesson-card,.game-card,.level-card{cursor:pointer;transition:.2s}
+.lesson-card:hover,.game-card:hover,.level-card:hover{transform:translateY(-4px);border-color:var(--primary)}
+.card-icon{font-size:27px}
+.card-title{font-weight:900;margin:10px 0 6px}
+.card-desc{color:var(--muted);font-size:13px;line-height:1.6}
+.tag{display:inline-block;background:var(--soft);color:var(--primary);font-size:10px;font-weight:900;padding:5px 9px;border-radius:20px;margin-top:12px}
+.progress{height:8px;background:var(--line);border-radius:20px;overflow:hidden;margin-top:12px}
+.progress div{height:100%;background:var(--primary);border-radius:20px;transition:.4s}
+.nav{display:flex;gap:7px;overflow:auto;padding:13px 0;margin:15px 0 22px;border-bottom:1px solid var(--line)}
+.nav button{white-space:nowrap;border:0;background:transparent;color:var(--muted);padding:10px 13px;border-radius:10px;font-weight:800;font-size:13px}
+.nav button.active{background:var(--soft);color:var(--primary)}
+.view{display:none}.view.active{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.panel{padding:23px}
+.panel h2,.panel h3{margin-top:0}
+.muted{color:var(--muted);line-height:1.7;font-size:14px}
+.item-list{display:grid;gap:10px}
+.item{padding:14px;background:var(--soft);border-radius:13px}
+.item strong{display:block;margin-bottom:5px}
+.item p{margin:4px 0;color:var(--muted);font-size:13px;line-height:1.6}
+input,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:12px;margin:7px 0}
+.action{border:0;background:var(--primary);color:white;border-radius:11px;padding:11px 15px;font-weight:800}
+.action:disabled{opacity:.4;cursor:not-allowed}
+.option{display:block;width:100%;text-align:left;margin:9px 0;padding:14px;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:12px}
+.option:hover{border-color:var(--primary)}
+.option.correct{background:#dff3df;border-color:#3d9c60;color:#174d2c}
+.option.wrong{background:#fbe3e3;border-color:#d66;color:#7b2929}
+.feedback{margin-top:13px;padding:14px;border-radius:12px;background:var(--soft);line-height:1.7;font-size:14px}
+.flashcard{min-height:190px;display:grid;place-items:center;text-align:center;background:var(--soft);border-radius:20px;padding:25px;cursor:pointer}
+.flashcard .jp{font-size:48px;font-weight:900}
+.flashcard .meaning{font-size:16px;margin-top:12px}
+.kana-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.kana{padding:14px 4px;text-align:center;background:var(--soft);border-radius:10px}
+.kana b{font-size:23px;display:block}
+.kana small{color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:13px 18px;border-radius:12px;display:none;z-index:10}
+@media(max-width:750px){.hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(2,1fr)}main{padding-left:4%;padding-right:4%}.hero{padding:25px}}
+@media(max-width:480px){.grid-3,.grid-2{grid-template-columns:1fr}.hero-stat{display:none}.section-head{align-items:start;flex-direction:column}}
+</style>
 </head>
 <body>
-  <div class="progress-bar" id="progressBar"></div>
-  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-  <header class="header">
-    <a class="brand" href="#home" id="brandSecret" aria-label="Klepon Club home">
-      <span class="brand-icon">K</span><span><b>KLEPON CLUB</b><small>日本語クラブ · belajar sambil seru-seruan</small></span>
-    </a>
-    <button class="mobile-menu" id="mobileMenu" aria-label="Buka navigasi">☰</button>
-    <nav id="nav">
-      <a href="#about">Kenalan</a><a href="#activities">Keseruan</a><a href="#learn">Belajar</a><a href="#hangout">Gabung</a>
-    </nav>
-    <div class="header-actions">
-      <button class="sound-toggle" id="soundToggle" aria-pressed="false" title="Aktifkan suara"><span id="soundIcon">♪</span><span id="soundLabel">Suara off</span></button>
-      <div class="theme-holder">
-        <button class="theme-toggle" id="themeToggle">◐ <span>Tema</span>⌄</button>
-        <div class="theme-pop" id="themePop">
-          <button data-theme="pandan"><i class="dot pandan"></i>Pandan</button>
-          <button data-theme="sakura"><i class="dot sakura"></i>Sakura</button>
-          <button data-theme="ocean"><i class="dot ocean"></i>Ocean</button>
-          <button data-theme="lavender"><i class="dot lavender"></i>Lavender</button>
-          <button data-theme="night"><i class="dot night"></i>Night mode</button>
-        </div>
-      </div>
-    </div>
-  </header>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">🍡</div><div>KLEPON CLUB<small>日本語学習コミュニティ</small></div></div>
+ <div class="head-actions">
+  <select id="theme" aria-label="Pilih tema" style="width:auto;margin:0">
+   <option value="pandan">🌿 Pandan</option><option value="sakura">🌸 Sakura</option><option value="ocean">🌊 Ocean</option><option value="lavender">💜 Lavender</option><option value="night">🌙 Night</option>
+  </select>
+  <div class="profile">⭐ <span id="xpTop">0</span> XP</div>
+ </div>
+</header>
+<main>
+<section class="hero">
+ <div>
+  <div class="eyebrow">YOUR JAPANESE JOURNEY STARTS HERE</div>
+  <h1>Belajar Jepang,<br>naik level setiap hari.</h1>
+  <p>Selamat datang di Klepon Club! Pelajari bahasa Jepang dari dasar hingga tingkat mahir melalui materi terstruktur, latihan interaktif, dan tantangan menyenangkan.</p>
+  <button class="primary-btn" onclick="showView('academy')">Mulai belajar →</button>
+ </div>
+ <div class="hero-stat"><strong id="heroLevel">Level 1</strong><span>Japanese Explorer</span><div class="progress"><div id="heroProgress" style="width:0%"></div></div><p><span id="heroXp">0</span> / 100 XP menuju level berikutnya</p></div>
+</section>
 
-  <main>
-    <section class="hero wrap" id="home">
-      <div class="hero-text reveal">
-        <div class="eyebrow"><span class="pulse"></span> JAPANESE LANGUAGE & CULTURE CLUB</div>
-        <div class="hero-sticker">INDONESIAN VIBES, JAPANESE CURIOSITY ✦</div>
-        <h1>Belajar Jepang?<br><span>Gas, kuy!</span></h1>
-        <p class="hero-lead">Dari <b>こんにちは</b> sampai bisa ngobrol santai. Tempat kumpul para pencinta Jepang untuk belajar, main, dan kenalan budaya baru—tanpa harus jago dulu.</p>
-        <div class="hero-buttons"><a class="btn primary" href="#learn">Mulai eksplorasi <span>↘</span></a><a class="btn soft" href="#hangout">Ikut nongkrong <span>✿</span></a></div>
-        <div class="hero-proof"><span>🍡</span> No pressure, just progress. <span class="tiny-sep">•</span> ちょっとずつ (sedikit demi sedikit)</div>
-      </div>
-      <div class="hero-stage reveal">
-        <div class="stage-sun"></div><div class="stage-ring ring-a"></div><div class="stage-ring ring-b"></div>
-        <div class="floating-word word-a">もちもち!</div><div class="floating-word word-b">こんにちは</div>
-        <div class="mascot" id="mascot" role="button" tabindex="0" aria-label="Klik maskot Klepon">
-          <svg class="klepon-svg" viewBox="0 0 260 260" role="img" aria-label="Maskot klepon hijau yang lucu">
-            <ellipse cx="130" cy="226" rx="76" ry="13" fill="#244f39" opacity=".12"/>
-            <path class="body-shape" d="M48 145 C42 92 77 38 130 32 C183 38 218 92 212 145 C207 197 174 220 130 220 C86 220 53 197 48 145Z" fill="#75b96b" stroke="#386b49" stroke-width="5"/>
-            <path d="M68 107 C79 68 105 52 130 49 C153 52 177 68 190 107 C158 91 99 91 68 107Z" fill="#9bd88b" opacity=".65"/>
-            <path d="M81 166 C96 179 112 185 130 185 C148 185 164 179 179 166" fill="none" stroke="#39704a" stroke-width="5" stroke-linecap="round"/>
-            <ellipse cx="100" cy="137" rx="8" ry="11" fill="#243d30"/><ellipse cx="160" cy="137" rx="8" ry="11" fill="#243d30"/>
-            <circle cx="85" cy="153" r="9" fill="#e98c88" opacity=".8"/><circle cx="175" cy="153" r="9" fill="#e98c88" opacity=".8"/>
-            <path d="M119 154 Q130 164 141 154" fill="none" stroke="#243d30" stroke-width="4" stroke-linecap="round"/>
-            <path d="M58 167 Q34 175 31 151" fill="none" stroke="#386b49" stroke-width="7" stroke-linecap="round"/>
-            <path d="M202 167 Q226 175 229 151" fill="none" stroke="#386b49" stroke-width="7" stroke-linecap="round"/>
-            <path d="M93 215 L87 231 M167 215 L173 231" stroke="#386b49" stroke-width="8" stroke-linecap="round"/>
-            <path d="M121 29 Q105 8 88 20 Q104 38 121 29Z" fill="#4e9657"/><path d="M137 28 Q154 5 173 19 Q155 39 137 28Z" fill="#4e9657"/>
-            <circle cx="130" cy="23" r="7" fill="#f1d88b"/>
-            <path d="M76 93 Q61 76 73 61" fill="none" stroke="#d7efb7" stroke-width="5" stroke-linecap="round"/>
-          </svg>
-          <span class="mascot-hint">klik aku! ✨</span>
-        </div>
-        <div class="stage-caption"><b>KENALAN SAMA KLEPI!</b><span>maskot resmi tidak resmi klub 🍃</span></div>
-        <span class="sparkle s1">✦</span><span class="sparkle s2">✳</span><span class="sparkle s3">✧</span>
-      </div>
-    </section>
+<div class="stats">
+ <div class="stat"><span class="emoji">📚</span><strong id="completed">0</strong><span>Materi selesai</span></div>
+ <div class="stat"><span class="emoji">⚡</span><strong id="streak">0</strong><span>Hari belajar berturut-turut*</span></div>
+ <div class="stat"><span class="emoji">🏆</span><strong id="bestScore">0</strong><span>Skor terbaik</span></div>
+ <div class="stat"><span class="emoji">🎯</span><strong id="totalXp">0</strong><span>Total XP</span></div>
+</div>
+<p class="muted">*Streak dihitung dari hari belajar yang tercatat pada perangkat ini.</p>
 
-    <div class="marquee"><div>日本語を楽しもう！ <b>✳</b> BELAJAR BARENG <b>✳</b> GANBATTE! <b>✳</b> SANTAI TAPI SAMPAI <b>✳</b> 日本語を楽しもう！ <b>✳</b></div></div>
+<nav class="nav">
+ <button class="active" data-view="home">🏠 Beranda</button>
+ <button data-view="academy">📖 Akademi</button>
+ <button data-view="dictionary">📚 Kamus</button>
+ <button data-view="games">🎮 Game Center</button>
+ <button data-view="progress">📈 Progres</button>
+ <button data-view="settings">⚙️ Pengaturan</button>
+</nav>
 
-    <section class="wrap section about" id="about">
-      <div class="section-top reveal"><div><div class="eyebrow">01 / WHAT IS THIS PLACE?</div><h2>Namanya Klepon,<br><em>belajarnya Jepang.</em></h2></div><p>Klub santai buat yang suka Jepang atau baru mau mulai. Kita nggak mengejar siapa paling jago—yang penting berani mencoba dan menikmati prosesnya.</p></div>
-      <div class="feature-grid">
-        <article class="feature feature-big reveal"><span class="feature-emoji">🍡</span><small>OUR LITTLE PHILOSOPHY</small><h3>Manisnya bareng-bareng.</h3><p>Seperti klepon, hal sederhana bisa jadi menyenangkan saat dibagi. Di sini semua boleh belajar dari nol.</p><span class="big-jp">一緒に!</span></article>
-        <article class="feature reveal"><span class="feature-icon">あ</span><small>LANGUAGE</small><h3>Bahasa Jepang</h3><p>Kenalan dengan huruf, kosakata, dan percakapan sehari-hari.</p></article>
-        <article class="feature reveal"><span class="feature-icon">🎏</span><small>CULTURE</small><h3>Budaya Jepang</h3><p>Anime, makanan, tradisi, musik, sampai hal unik lainnya.</p></article>
-        <article class="feature reveal"><span class="feature-icon">🫶</span><small>COMMUNITY</small><h3>Teman baru</h3><p>Tempat ngobrol, berbagi minat, dan saling menyemangati.</p></article>
-      </div>
-    </section>
+<section class="view active" id="home">
+ <div class="section">
+  <div class="section-head"><div><h2>Temukan cara belajarmu</h2><p>Pilih aktivitas yang ingin kamu mulai hari ini.</p></div></div>
+  <div class="grid-3">
+   <div class="lesson-card" onclick="showView('academy')"><div class="card-icon">🎓</div><div class="card-title">Learning Academy</div><div class="card-desc">Pelajari huruf, kosakata, tata bahasa, dan kemampuan bahasa Jepang.</div><span class="tag">N5 — N1</span></div>
+   <div class="lesson-card" onclick="showView('dictionary')"><div class="card-icon">📖</div><div class="card-title">Vocabulary Library</div><div class="card-desc">Jelajahi kosakata beserta cara baca dan contoh penggunaannya.</div><span class="tag">KAMUS MINI</span></div>
+   <div class="lesson-card" onclick="showView('games')"><div class="card-icon">🕹️</div><div class="card-title">Challenge Arena</div><div class="card-desc">Uji pemahamanmu melalui kuis dan latihan menyusun kalimat.</div><span class="tag">EARN XP</span></div>
+  </div>
+ </div>
+ <div class="section">
+  <div class="section-head"><div><h2>Jalur JLPT</h2><p>Perjalanan belajar dari pemula sampai tingkat mahir.</p></div></div>
+  <div class="grid-3" id="levelCards"></div>
+ </div>
+ <div class="section panel">
+  <h3>💡 Japanese Word of the Day</h3>
+  <div id="dailyWord"></div>
+  <button class="secondary" onclick="newDailyWord()">Kata lainnya ↻</button>
+ </div>
+</section>
 
-    <section class="activity-band" id="activities"><div class="wrap section">
-      <div class="section-top reveal"><div><div class="eyebrow">02 / CLUB ACTIVITIES</div><h2>Agenda? Bisa jadi<br><em>seseru ini.</em></h2></div><p>Aktivitas bisa berubah sesuai ide dan kesepakatan anggota. Ini inspirasi keseruan yang bisa kita adakan.</p></div>
-      <div class="activity-grid">
-        <article class="activity-card reveal"><div class="activity-art hiragana">あ<span>い</span><b>う</b></div><small>01 · LEARN</small><h3>Belajar bareng</h3><p>Latihan huruf, kosakata, dan percakapan tanpa takut salah.</p></article>
-        <article class="activity-card reveal"><div class="activity-art matsuri"><span>祭</span><i>✿</i><b>♪</b></div><small>02 · CULTURE</small><h3>Japanese vibes</h3><p>Eksplorasi budaya, musik, kuliner, dan kreativitas Jepang.</p></article>
-        <article class="activity-card reveal"><div class="activity-art game"><span>GAME</span><b>!</b><i>?</i></div><small>03 · PLAY</small><h3>Games & meme</h3><p>Kuis receh, tebak kata, meme, dan tantangan mini.</p></article>
-      </div>
-    </div></section>
+<section class="view" id="academy">
+ <div class="section-head"><div><h2>Japanese Learning Academy</h2><p>Materi disusun berdasarkan kemampuan dan tingkat JLPT.</p></div></div>
+ <div class="grid-2" id="lessonCards"></div>
+ <div class="section panel">
+  <h3>🔤 Kana Reference</h3>
+  <p class="muted">Hiragana digunakan terutama untuk menulis unsur asli bahasa Jepang dan akhiran gramatikal. Katakana banyak digunakan untuk kata serapan, nama asing, dan penekanan.</p>
+  <div class="section-head"><b>Hiragana</b><span class="tag">GOJUON DASAR</span></div>
+  <div class="kana-grid" id="hiragana"></div>
+  <div class="section-head" style="margin-top:22px"><b>Katakana</b><span class="tag">GOJUON DASAR</span></div>
+  <div class="kana-grid" id="katakana"></div>
+ </div>
+ <div class="section panel" id="lessonDetail">
+  <h3>Mulai dari sini</h3>
+  <p class="muted">Pilih materi di atas untuk melihat penjelasan, contoh, dan latihan singkat.</p>
+ </div>
+</section>
 
-    <section class="wrap section learn-section" id="learn">
-      <div class="learn-intro reveal"><div class="eyebrow">03 / MINI LEARNING CORNER</div><h2>Belajar dikit,<br><em>naik level dikit.</em></h2><p>Mulai dari beberapa kata dasar. Balik kartu untuk melihat arti atau cara bacanya.</p>
-        <div class="daily-card"><span>今日のことば · WORD OF THE DAY</span><b id="dailyWord">がんばって</b><small id="dailyMeaning">Ganbatte · semangat!</small><button id="newDaily">Kata lainnya ↻</button></div>
-      </div>
-      <div class="learning-box reveal">
-        <div class="tabs"><button class="tab active" data-deck="hiragana">Hiragana</button><button class="tab" data-deck="katakana">Katakana</button><button class="tab" data-deck="vocab">Kosakata</button></div>
-        <button class="study-card" id="studyCard"><small id="cardHint">KLIK UNTUK MEMBALIK</small><strong id="cardFront">あ</strong><span id="cardBack">Apa cara bacanya?</span><i>↻ flip card</i></button>
-        <div class="study-controls"><button id="cardPrev" aria-label="Kartu sebelumnya">←</button><span id="cardNumber">01 / 05</span><button id="cardNext" aria-label="Kartu berikutnya">→</button></div>
-        <div class="quiz-callout"><div><b>Otak siap diajak mikir?</b><span>3 pertanyaan singkat. No pressure!</span></div><button class="btn primary" id="quizStart">Gas kuis! ↗</button></div>
-        <div class="quiz-box" id="quizBox" hidden><div class="quiz-head"><span id="quizStep">SOAL 1/3</span><span id="quizPoints">SKOR 0</span></div><h3 id="quizTitle">Apa cara baca あ?</h3><div class="quiz-choices" id="quizChoices"></div><p id="quizResult" aria-live="polite"></p><button class="btn primary" id="quizNext" hidden>Lanjut →</button></div>
-      </div>
-    </section>
+<section class="view" id="dictionary">
+ <div class="section-head"><div><h2>Japanese Dictionary</h2><p>Temukan kata, arti, romaji, dan contoh kalimatnya.</p></div></div>
+ <div class="panel">
+  <input id="searchWord" placeholder="Cari kata Jepang, romaji, atau arti..." oninput="renderDictionary()">
+  <div id="wordList" class="item-list"></div>
+ </div>
+</section>
 
-    <section class="meme-section"><div class="wrap meme-wrap reveal"><div><div class="eyebrow">04 / VERY IMPORTANT RESEARCH</div><h2>Butuh hiburan<br><em>setelah belajar?</em></h2><p>Tekan tombol ini untuk menerima kebijaksanaan klub yang kadang tidak diminta.</p><button class="btn primary" id="memeButton">Kasih meme dong 🎲</button></div><div class="meme-card"><div class="meme-top"><span>📡 KLEPON MEME TRANSMISSION</span><span>● LIVE</span></div><div class="meme-face" id="memeFace">🫠</div><b id="memeText">Aku: hari ini mau hafal 20 kata Jepang.</b><small id="memeSub">Juga aku 5 menit kemudian: lupa あ itu apa.</small></div></div></section>
+<section class="view" id="games">
+ <div class="section-head"><div><h2>Challenge Arena</h2><p>Latihan, kumpulkan XP, dan tingkatkan kemampuanmu.</p></div></div>
+ <div class="grid-2">
+  <div class="game-card" onclick="startQuiz()"><div class="card-icon">🧠</div><div class="card-title">Knowledge Quiz</div><div class="card-desc">Jawab pertanyaan bahasa Jepang dan pelajari pembahasannya.</div><span class="tag">10 SOAL</span></div>
+  <div class="game-card" onclick="startFlash()"><div class="card-icon">🃏</div><div class="card-title">Flashcard Challenge</div><div class="card-desc">Ingat kosakata melalui kartu belajar yang bisa dibalik.</div><span class="tag">VOCABULARY</span></div>
+  <div class="game-card" onclick="startBuilder()"><div class="card-icon">🧩</div><div class="card-title">Sentence Builder</div><div class="card-desc">Susun potongan kata menjadi kalimat bahasa Jepang yang benar.</div><span class="tag">GRAMMAR</span></div>
+  <div class="game-card" onclick="showView('academy')"><div class="card-icon">📘</div><div class="card-title">Study More</div><div class="card-desc">Kembali ke akademi untuk memperdalam materi.</div><span class="tag">LEARNING</span></div>
+ </div>
+ <div class="section panel" id="gameArea">
+  <h3>🎮 Pilih permainan</h3><p class="muted">Setiap tantangan memberikan XP. Baca penjelasan setelah menjawab agar kamu memahami alasan di balik jawabannya.</p>
+ </div>
+</section>
 
-    <section class="hangout" id="hangout"><div class="wrap hangout-inner"><div class="hangout-copy reveal"><div class="eyebrow">05 / COME HANG OUT</div><h2>Jangan jadi penonton<br><em>doang, yuk gabung!</em></h2><p>Punya minat sama Jepang? Gabung grup untuk ngobrol, dapat info kegiatan, dan kenalan sama teman-teman lain.</p><a class="btn whatsapp" id="whatsappLink" href="https://chat.whatsapp.com/ISI_LINK_GRUP_KAMU" target="_blank" rel="noopener">Gabung grup WhatsApp <span>↗</span></a><small class="wa-note">Admin: ganti tautan contoh ini dengan link undangan grup WhatsApp klub.</small></div><div class="hangout-art reveal"><div class="bubble">いっしょに<br>楽しもう!</div><div class="mini-klepon">🍡</div><div class="hangout-sticker">YOU'RE<br>WELCOME!</div></div></div></section>
-  </main>
+<section class="view" id="progress">
+ <div class="section-head"><div><h2>My Learning Journey</h2><p>Periksa perkembangan belajarmu di Klepon Club.</p></div></div>
+ <div class="grid-2">
+  <div class="panel"><h3>⭐ Pengalaman</h3><div style="font-size:38px;font-weight:900" id="progressXp">0 XP</div><p class="muted">Kumpulkan XP dengan menyelesaikan pelajaran dan tantangan.</p><div class="progress"><div id="progressBar"></div></div><p class="muted" id="nextLevelText"></p></div>
+  <div class="panel"><h3>🏅 Pencapaian</h3><div id="achievements" class="item-list"></div></div>
+ </div>
+ <div class="section panel"><h3>📚 Materi yang sudah diselesaikan</h3><div id="completedList" class="item-list"></div></div>
+</section>
 
-  <footer class="footer"><a class="brand" href="#home"><span class="brand-icon">K</span><span><b>KLEPON CLUB</b><small>日本語クラブ</small></span></a><span>Belajar · Berteman · Bersenang-senang</span><button id="creatorSecret" class="creator-secret" title="psst...">made with 🍃 & curiosity</button><span>© 2026 Klepon Club</span></footer>
+<section class="view" id="settings">
+ <div class="section-head"><div><h2>Pengaturan</h2><p>Atur pengalaman belajar sesuai keinginanmu.</p></div></div>
+ <div class="panel">
+  <h3>🎨 Tampilan</h3><p class="muted">Pilih tema yang nyaman untuk belajar.</p>
+  <select id="themeSetting" onchange="setTheme(this.value)">
+   <option value="pandan">🌿 Pandan</option><option value="sakura">🌸 Sakura</option><option value="ocean">🌊 Ocean</option><option value="lavender">💜 Lavender</option><option value="night">🌙 Night</option>
+  </select>
+  <div class="section"><h3>💾 Data belajar</h3><p class="muted">Progres disimpan di penyimpanan lokal browser pada perangkat ini. Menghapus data browser dapat menghapus progres.</p>
+  <button class="secondary" onclick="exportData()">Ekspor progres</button>
+  <button class="secondary" onclick="resetData()">Reset progres</button></div>
+ </div>
+</section>
+</main>
+<footer>KLEPON CLUB · 日本語を楽しく学ぼう · Belajar sedikit demi sedikit setiap hari 🍡</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const defaultState={xp:0,completed:[],best:0,streak:0,lastDate:"",theme:"pandan",quizCount:0};
+let state={...defaultState,...JSON.parse(localStorage.getItem("kleponState")||"{}")};
+function save(){localStorage.setItem("kleponState",JSON.stringify(state));updateStats()}
+function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2300)}
+function addXP(n){state.xp+=n;save();toast("+"+n+" XP! Semangat belajar! 🌟")}
+function updateStats(){
+ $("xpTop").textContent=state.xp;$("totalXp").textContent=state.xp;
+ $("heroLevel").textContent="Level "+(Math.floor(state.xp/100)+1);
+ $("heroXp").textContent=state.xp%100;
+ $("heroProgress").style.width=(state.xp%100)+"%";
+ $("completed").textContent=state.completed.length;
+ $("bestScore").textContent=state.best;
+ $("streak").textContent=state.streak;
+ $("progressXp").textContent=state.xp+" XP";
+ $("progressBar").style.width=(state.xp%100)+"%";
+ $("nextLevelText").textContent=(100-state.xp%100)+" XP lagi menuju level "+(Math.floor(state.xp/100)+2);
+ $("completedList").innerHTML=state.completed.length?state.completed.map(x=>'<div class="item">✅ '+x+'</div>').join(""):'<p class="muted">Belum ada materi selesai. Yuk mulai belajar!</p>';
+ let a=[["🌱","First Step",state.completed.length>=1],["📚","Curious Learner",state.completed.length>=3],["🏆","Quiz Starter",state.quizCount>=1],["⭐","100 XP Club",state.xp>=100]];
+ $("achievements").innerHTML=a.map(x=>'<div class="item">'+(x[2]?"✅ ":"🔒 ")+x[0]+" "+x[1]+'</div>').join("");
+}
+function setTheme(t){state.theme=t;document.documentElement.dataset.theme=t;$("theme").value=t;$("themeSetting").value=t;save()}
+$("theme").addEventListener("change",e=>setTheme(e.target.value));
+function showView(name){
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===name));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 
-  <div class="toast" id="toast" role="status"></div>
-  <div class="creator-modal" id="creatorModal" aria-hidden="true"><div class="creator-box"><button class="modal-close" id="modalClose" aria-label="Tutup">×</button><div class="creator-star">✦</div><small>YOU FOUND THE SECRET!</small><h2>Website ini diracik oleh<br><em>Repal</em> ✨</h2><p>Dengan bantuan Cum dan sedikit kegabutan yang produktif.</p><span>ありがとう！</span></div></div>
-  <script src="script.js"></script>
+const levels=[
+ ["N5","Pemula","Mengenal huruf, ungkapan dasar, kosakata sehari-hari, dan pola kalimat sederhana."],
+ ["N4","Dasar","Memahami percakapan umum dan tata bahasa untuk situasi sehari-hari."],
+ ["N3","Menengah","Mengembangkan pemahaman teks dan percakapan dalam berbagai konteks."],
+ ["N2","Menengah Atas","Memahami bahasa Jepang dalam konteks yang lebih kompleks dan beragam."],
+ ["N1","Mahir","Mempelajari ungkapan abstrak, teks kompleks, dan nuansa bahasa."]
+];
+$("levelCards").innerHTML=levels.map(l=>'<div class="level-card" onclick="showView(\'academy\');toast(\'Pilih materi '+l[0]+' di Akademi\')"><div class="tag">'+l[0]+'</div><div class="card-title">'+l[1]+'</div><div class="card-desc">'+l[2]+'</div></div>').join("");
+
+const lessons=[
+ {id:"kana",level:"N5",icon:"🔤",title:"Hiragana & Katakana",desc:"Pelajari sistem tulisan dasar Jepang, bunyi, dan cara membacanya.",body:"Bahasa Jepang menggunakan beberapa sistem tulisan. Hiragana digunakan untuk unsur gramatikal dan banyak kata asli Jepang. Katakana digunakan untuk kata serapan, nama asing, dan penekanan. Mulailah dengan mengenali lima vokal: あ (a), い (i), う (u), え (e), お (o). Setelah itu pelajari baris konsonan seperti か (ka), さ (sa), dan た (ta).",example:"あさ (asa) = pagi<br>ねこ (neko) = kucing<br>テレビ (terebi) = televisi",task:"Apa cara baca ねこ?",answer:"neko",options:["neko","inu","sora"],explain:"ね dibaca ne dan こ dibaca ko, sehingga ねこ dibaca neko yang berarti kucing."},
+ {id:"particles",level:"N5",icon:"🧩",title:"Partikel は・が・を・に",desc:"Pahami fungsi partikel yang menghubungkan kata dalam kalimat.",body:"Partikel adalah unsur kecil yang diletakkan setelah kata untuk menunjukkan fungsi kata tersebut. は menandai topik pembicaraan, が sering menandai subjek atau informasi yang ditekankan, を menandai objek langsung, sedangkan に dapat menunjukkan tujuan, waktu, atau lokasi keberadaan. Makna tepatnya bergantung pada pola kalimat.",example:"私は学生です。= Saya adalah pelajar.<br>水を飲みます。= Saya minum air.<br>学校に行きます。= Saya pergi ke sekolah.",task:"Partikel apa yang menandai objek langsung dalam 水を飲みます?",answer:"を",options:["は","を","に"],explain:"を (o) menandai objek langsung dari kata kerja transitif. Dalam contoh tersebut, air adalah sesuatu yang diminum."},
+ {id:"verbs",level:"N5",icon:"🏃",title:"Kata Kerja & Bentuk ます",desc:"Kenali kata kerja dan bentuk sopan untuk percakapan sehari-hari.",body:"Kata kerja bahasa Jepang biasanya berada di akhir kalimat. Bentuk ます adalah bentuk sopan yang sering digunakan dalam percakapan. Contohnya, 食べる (taberu) berarti makan dalam bentuk kamus, sedangkan 食べます (tabemasu) adalah bentuk sopannya. Kata kerja bentuk ます dapat berubah menjadi ません untuk menyatakan tidak melakukan sesuatu.",example:"食べます = makan<br>飲みます = minum<br>行きます = pergi<br>勉強します = belajar",task:"Apa arti 飲みます?",answer:"minum",options:["makan","minum","pergi"],explain:"飲みます (nomimasu) adalah bentuk sopan dari 飲む (nomu), yang berarti minum."},
+ {id:"adjectives",level:"N5",icon:"🎨",title:"Kata Sifat い dan な",desc:"Belajar mendeskripsikan benda, orang, dan keadaan.",body:"Kata sifat bahasa Jepang dibagi menjadi dua kelompok utama: kata sifat い dan kata sifat な. Kata sifat い umumnya berakhir dengan い, seperti 高い (takai: tinggi/mahal). Kata sifat な membutuhkan な ketika langsung menerangkan kata benda, seperti 静かな部屋 (shizuka na heya: kamar yang tenang). Perhatikan bahwa tidak semua kata yang berakhir い termasuk kelompok kata sifat い.",example:"大きい犬 = anjing besar<br>静かな町 = kota yang tenang<br>この本は面白いです。= Buku ini menarik.",task:"Bagaimana mengatakan 'kota yang tenang'?",answer:"静かな町",options:["静か町","静かな町","静かい町"],explain:"静か adalah kata sifat な. Ketika menerangkan kata benda 町, tambahkan な di antaranya."},
+ {id:"kanji",level:"N5",icon:"漢",title:"Kanji Dasar",desc:"Kenali karakter kanji, arti, dan contoh gabungannya.",body:"Kanji adalah karakter yang berasal dari sistem tulisan Tionghoa dan digunakan bersama hiragana serta katakana. Satu kanji dapat memiliki lebih dari satu cara baca bergantung pada kata dan konteks. Pelajari kanji melalui kosakata, bukan hanya menghafal satu karakter secara terpisah.",example:"山 (yama) = gunung<br>川 (kawa) = sungai<br>日本 (nihon) = Jepang<br>学生 (gakusei) = pelajar",task:"Apa arti 山?",answer:"gunung",options:["sungai","gunung","matahari"],explain:"山 dibaca yama dalam penggunaan mandiri dan berarti gunung."},
+ {id:"past",level:"N4",icon:"⏳",title:"Bentuk Lampau",desc:"Menyampaikan kegiatan atau keadaan yang sudah terjadi.",body:"Untuk kata kerja bentuk sopan, ます berubah menjadi ました untuk menyatakan kejadian lampau. Bentuk negatif lampau adalah ませんでした. Pola ini berguna untuk menceritakan aktivitas yang telah dilakukan.",example:"昨日、勉強しました。= Kemarin saya belajar.<br>昨日、行きませんでした。= Kemarin saya tidak pergi.",task:"Apa bentuk lampau sopan dari 食べます?",answer:"食べました",options:["食べません","食べました","食べませんでした"],explain:"食べました adalah bentuk lampau positif dari 食べます."},
+ {id:"teform",level:"N4",icon:"🔗",title:"Bentuk て",desc:"Gunakan bentuk て untuk menghubungkan tindakan dan membuat permintaan.",body:"Bentuk て merupakan bentuk penting dalam tata bahasa Jepang. Bentuk ini digunakan untuk menghubungkan tindakan, membuat permintaan dengan ください, dan membentuk pola seperti ています untuk kegiatan yang sedang berlangsung atau keadaan tertentu. Perubahan bentuknya berbeda menurut kelompok kata kerja.",example:"食べてください = Silakan makan.<br>本を読んでいます = Sedang membaca buku.",task:"Apa arti 読んでいます?",answer:"sedang membaca",options:["sudah membaca saja","sedang membaca","akan membaca"],explain:"Pola bentuk て + います sering menunjukkan kegiatan yang sedang berlangsung. 読む berubah menjadi 読んで."},
+ {id:"comparison",level:"N3",icon:"⚖️",title:"Perbandingan & Pendapat",desc:"Menyampaikan perbandingan, alasan, dan opini dengan lebih alami.",body:"Pada tingkat menengah, kamu akan mempelajari cara menyampaikan pendapat dan membandingkan beberapa hal. Pola より digunakan untuk menyatakan pembanding, sedangkan と思います digunakan untuk menyampaikan apa yang dipikirkan atau diyakini pembicara.",example:"電車はバスより速いです。= Kereta lebih cepat daripada bus.<br>日本語は面白いと思います。= Saya pikir bahasa Jepang menarik.",task:"Pola apa yang dapat digunakan untuk menyampaikan 'saya pikir'?",answer:"と思います",options:["と思います","てください","ませんでした"],explain:"と思います digunakan untuk menyatakan pendapat atau pemikiran pembicara."},
+ {id:"passive",level:"N2",icon:"📘",title:"Kalimat Pasif",desc:"Memahami tindakan yang diterima subjek dan nuansa penggunaannya.",body:"Bentuk pasif bahasa Jepang digunakan ketika subjek menerima suatu tindakan. Perubahan kata kerja bergantung pada kelompoknya. Bentuk pasif sering ditemukan dalam berita, tulisan formal, dan penjelasan proses. Perhatikan konteks karena bentuk pasif juga dapat menyampaikan dampak yang dirasakan seseorang.",example:"先生に褒められました。= Saya dipuji oleh guru.<br>この本は多くの人に読まれています。= Buku ini dibaca oleh banyak orang.",task:"Dalam kalimat 先生に褒められました, apa arti 褒められました?",answer:"dipuji",options:["memuji","dipuji","meminta"],explain:"褒める berarti memuji. Bentuk pasif 褒められる berarti dipuji."},
+ {id:"nuance",level:"N1",icon:"🧠",title:"Nuansa & Ungkapan Lanjutan",desc:"Mempelajari ungkapan abstrak, formal, dan perbedaan makna yang halus.",body:"Pada tingkat mahir, pembelajaran berfokus pada pemahaman nuansa, ragam bahasa, dan hubungan antaride. Ungkapan seperti ものの dapat menyatakan pertentangan atau kontras, sering kali dengan nuansa bahwa hasilnya tidak sesuai harapan. Pemilihan ungkapan harus memperhatikan konteks dan tingkat formalitas.",example:"勉強したものの、まだよく分かりません。= Meskipun sudah belajar, saya masih belum begitu paham.",task:"Ungkapan ものの dalam contoh menunjukkan hubungan apa?",answer:"pertentangan",options:["tujuan","pertentangan","urutan waktu"],explain:"ものの menyatakan kontras: tindakan belajar sudah dilakukan, tetapi pemahaman masih belum cukup."}
+];
+function renderLessons(){
+ $("lessonCards").innerHTML=lessons.map(l=>'<div class="lesson-card" onclick="openLesson(\''+l.id+'\')"><div class="card-icon">'+l.icon+'</div><div class="card-title">'+l.title+'</div><div class="card-desc">'+l.desc+'</div><span class="tag">'+l.level+'</span>'+(state.completed.includes(l.id)?'<span class="tag">✓ SELESAI</span>':'')+'</div>').join("");
+}
+function openLesson(id){
+ let l=lessons.find(x=>x.id===id);
+ $("lessonDetail").innerHTML='<span class="tag">'+l.level+'</span><h2>'+l.icon+' '+l.title+'</h2><p class="muted">'+l.desc+'</p><p style="line-height:1.9">'+l.body+'</p><h3>Contoh penggunaan</h3><div class="item">'+l.example+'</div><h3>Uji pemahaman</h3><p>'+l.task+'</p><div id="lessonOptions"></div><div id="lessonFeedback"></div>';
+ $("lessonOptions").innerHTML=l.options.map(o=>'<button class="option" onclick="lessonAnswer(\''+id+'\',\''+o+'\')">'+o+'</button>').join("");
+ $("lessonDetail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function lessonAnswer(id,answer){
+ let l=lessons.find(x=>x.id===id);
+ if($("lessonFeedback").dataset.done)return;
+ let ok=answer===l.answer;
+ $("lessonFeedback").dataset.done="1";
+ $("lessonFeedback").innerHTML='<div class="feedback">'+(ok?"✅ Benar!":"❌ Belum tepat.")+'<br>'+l.explain+'</div>';
+ if(ok&&!state.completed.includes(id)){state.completed.push(id);addXP(20);renderLessons()}else if(ok){toast("Materi ini sudah pernah diselesaikan!")}
+ save();
+}
+const hira="あ a,い i,う u,え e,お o,か ka,き ki,く ku,け ke,こ ko,さ sa,し shi,す su,せ se,そ so,た ta,ち chi,つ tsu,て te,と to,な na,に ni,ぬ nu,ね ne,の no,は ha,ひ hi,ふ fu,へ he,ほ ho,ま ma,み mi,む mu,め me,も mo,や ya,ゆ yu,よ yo,ら ra,り ri,る ru,れ re,ろ ro,わ wa,を o,ん n";
+const kata="ア a,イ i,ウ u,エ e,オ o,カ ka,キ ki,ク ku,ケ ke,コ ko,サ sa,シ shi,ス su,セ se,ソ so,タ ta,チ chi,ツ tsu,テ te,ト to,ナ na,ニ ni,ヌ nu,ネ ne,ノ no,ハ ha,ヒ hi,フ fu,ヘ he,ホ ho,マ ma,ミ mi,ム mu,メ me,モ mo,ヤ ya,ユ yu,ヨ yo,ラ ra,リ ri,ル ru,レ re,ロ ro,ワ wa,ヲ o,ン n";
+function kanaGrid(data,id){$(id).innerHTML=data.split(",").map(x=>{let a=x.split(" ");return '<div class="kana"><b>'+a[0]+'</b><small>'+a[1]+'</small></div>'}).join("")}
+const words=[
+ ["猫","neko","kucing","猫が好きです。","Saya suka kucing."],
+ ["犬","inu","anjing","犬がいます。","Ada seekor anjing."],
+ ["水","mizu","air","水を飲みます。","Saya minum air."],
+ ["学校","gakkou","sekolah","学校へ行きます。","Saya pergi ke sekolah."],
+ ["先生","sensei","guru","先生は優しいです。","Guru itu baik hati."],
+ ["友達","tomodachi","teman","友達と話します。","Saya berbicara dengan teman."],
+ ["食べる","taberu","makan","りんごを食べます。","Saya makan apel."],
+ ["飲む","nomu","minum","お茶を飲みます。","Saya minum teh."],
+ ["勉強","benkyou","belajar","日本語を勉強します。","Saya belajar bahasa Jepang."],
+ ["ありがとう","arigatou","terima kasih","手伝ってくれてありがとう。","Terima kasih sudah membantu."],
+ ["美しい","utsukushii","indah","美しい景色ですね。","Pemandangannya indah, ya."],
+ ["経験","keiken","pengalaman","良い経験になりました。","Itu menjadi pengalaman yang baik."],
+ ["環境","kankyou","lingkungan","環境を守りましょう。","Mari menjaga lingkungan."],
+ ["挑戦","chousen","tantangan","新しいことに挑戦します。","Saya mencoba hal baru."],
+ ["可能性","kanousei","kemungkinan","可能性があります。","Ada kemungkinan."]
+];
+function renderDictionary(){
+ let q=$("searchWord").value.toLowerCase();
+ let filtered=words.filter(w=>w.join(" ").toLowerCase().includes(q));
+ $("wordList").innerHTML=filtered.length?filtered.map(w=>'<div class="item"><strong>'+w[0]+' · '+w[1]+'</strong><p><b>Arti:</b> '+w[2]+'</p><p>'+w[3]+'</p><p>'+w[4]+'</p></div>').join(""):'<p class="muted">Kata tidak ditemukan. Coba kata atau arti lainnya.</p>';
+}
+const daily=[
+ ["一期一会","ichigo ichie","Setiap pertemuan adalah pengalaman unik yang tidak terulang dengan cara yang sama."],
+ ["頑張る","ganbaru","Berusaha dengan sungguh-sungguh atau melakukan yang terbaik."],
+ ["希望","kibou","Harapan atau sesuatu yang diinginkan untuk masa depan."],
+ ["笑顔","egao","Senyum atau ekspresi wajah yang ceria."]
+];
+function newDailyWord(){
+ let w=daily[Math.floor(Math.random()*daily.length)];
+ $("dailyWord").innerHTML='<div style="font-size:30px;font-weight:900">'+w[0]+'</div><b>'+w[1]+'</b><p class="muted">'+w[2]+'</p>';
+}
+const quiz=[
+ ["おはようございます artinya apa?","Selamat pagi",["Selamat malam","Selamat pagi","Selamat tinggal"],"Ungkapan sopan untuk menyapa seseorang pada pagi hari."],
+ ["山 dibaca...","yama",["kawa","sora","yama"],"山 dibaca yama dan berarti gunung."],
+ ["Partikel untuk objek langsung adalah...","を",["は","を","に"],"を menandai objek langsung dalam banyak kalimat."],
+ ["食べます berarti...","makan",["minum","makan","tidur"],"食べます (tabemasu) berarti makan."],
+ ["学校 berarti...","sekolah",["rumah","sekolah","perpustakaan"],"学校 (gakkou) berarti sekolah."],
+ ["Bentuk lampau sopan dari 行きます adalah...","行きました",["行きません","行きました","行きます"],"ました menunjukkan bentuk lampau positif."],
+ ["静かな部屋 berarti...","kamar yang tenang",["kamar yang besar","kamar yang tenang","kamar yang baru"],"静か adalah kata sifat な, sehingga menjadi 静かな部屋."],
+ ["と思います digunakan untuk...","menyatakan pendapat",["meminta izin","menyatakan pendapat","menyatakan masa lampau"],"と思います digunakan untuk menyatakan pemikiran atau pendapat."],
+ ["褒められました berarti...","dipuji",["memuji","dipuji","dimarahi"],"Ini adalah bentuk pasif dari 褒める (memuji)."],
+ ["ものの biasanya menunjukkan...","kontras",["sebab","kontras","tujuan"],"ものの menyatakan kontras atau pertentangan."]
+];
+let quizIndex=0,quizScore=0,quizDone=false;
+function startQuiz(){showView("games");quizIndex=0;quizScore=0;quizDone=false;renderQuiz()}
+function renderQuiz(){
+ let q=quiz[quizIndex];
+ $("gameArea").innerHTML=quizDone?'<h2>🎉 Kuis selesai!</h2><div style="font-size:40px;font-weight:900">'+quizScore+' / '+quiz.length+'</div><p class="muted">Skor dihitung dari jawaban yang benar. Baca kembali materi yang masih membingungkan.</p><button class="action" onclick="startQuiz()">Ulangi kuis</button>':'<span class="tag">PERTANYAAN '+(quizIndex+1)+' / '+quiz.length+'</span><h3>'+q[0]+'</h3><div id="quizOptions">'+q[2].map(o=>'<button class="option" onclick="answerQuiz(\''+o+'\')">'+o+'</button>').join("")+'</div><div id="quizFeedback"></div>';
+}
+function answerQuiz(a){
+ let q=quiz[quizIndex];let ok=a===q[1];if(ok)quizScore++;
+ document.querySelectorAll("#quizOptions button").forEach(b=>{b.disabled=true;if(b.textContent===q[1])b.classList.add("correct");else if(b.textContent===a)b.classList.add("wrong")});
+ $("quizFeedback").innerHTML='<div class="feedback">'+(ok?"✅ Benar!":"❌ Jawaban benar: "+q[1])+'<br>'+q[3]+'</div><button class="action" style="margin-top:12px" onclick="nextQuiz()">'+(quizIndex===quiz.length-1?"Lihat hasil":"Soal berikutnya →")+'</button>';
+}
+function nextQuiz(){
+ quizIndex++;
+ if(quizIndex>=quiz.length){quizDone=true;state.best=Math.max(state.best,quizScore);state.quizCount++;addXP(quizScore*5);renderQuiz();return}
+ renderQuiz();
+}
+let flashIndex=0,flashBack=false;
+function startFlash(){showView("games");flashIndex=0;flashBack=false;renderFlash()}
+function renderFlash(){
+ let w=words[flashIndex%words.length];
+ $("gameArea").innerHTML='<span class="tag">FLASHCARD '+(flashIndex+1)+' / '+words.length+'</span><div class="flashcard" onclick="flipFlash()"><div><div class="jp">'+(flashBack?w[0]:w[1])+'</div><div class="meaning">'+(flashBack?w[2]:"Klik kartu untuk melihat arti")+'</div></div></div><p class="muted">'+(flashBack?w[3]:"Ingat arti kata sebelum membalik kartu.")+'</p><button class="action" onclick="nextFlash()">Kartu berikutnya →</button>';
+}
+function flipFlash(){flashBack=!flashBack;renderFlash()}
+function nextFlash(){flashIndex++;flashBack=false;if(flashIndex%words.length===0)addXP(10);renderFlash()}
+const builders=[
+ {parts:["私は","水を","飲みます。"],answer:"私は水を飲みます。",meaning:"Saya minum air.",explain:"私は adalah topik, 水を adalah objek, dan 飲みます adalah kata kerja. Kata kerja berada di akhir kalimat."},
+ {parts:["学校へ","毎日","行きます。"],answer:"毎日学校へ行きます。",meaning:"Saya pergi ke sekolah setiap hari.",explain:"毎日 menunjukkan waktu/frekuensi, 学校へ menunjukkan tujuan, dan 行きます adalah kata kerja pergi."},
+ {parts:["日本語を","勉強しています。","私は"],answer:"私は日本語を勉強しています。",meaning:"Saya sedang belajar bahasa Jepang.",explain:"Pola ています dapat menunjukkan kegiatan yang sedang berlangsung. Kata kerja 勉強する berubah menjadi 勉強しています."}
+];
+let buildIndex=0,selected=[];
+function startBuilder(){showView("games");buildIndex=0;selected=[];renderBuilder()}
+function renderBuilder(){
+ let b=builders[buildIndex];
+ let shuffled=[...b.parts].sort(()=>Math.random()-.5);
+ $("gameArea").innerHTML='<span class="tag">SENTENCE BUILDER '+(buildIndex+1)+' / '+builders.length+'</span><h3>Susun kata menjadi kalimat yang benar.</h3><p class="muted">Pilih potongan kata sesuai urutan kalimat bahasa Jepang.</p><div class="item" style="min-height:65px;font-size:21px">'+selected.join(" ")+'</div><div id="pieces">'+shuffled.map(p=>'<button class="option" style="display:inline-block;width:auto" onclick="choosePiece(this,\''+p+'\')">'+p+'</button>').join("")+'</div><button class="secondary" onclick="selected=[];renderBuilder()">Ulangi</button> <button class="action" onclick="checkBuilder()">Periksa jawaban</button><div id="builderFeedback"></div>';
+}
+function choosePiece(btn,p){selected.push(p);btn.disabled=true;btn.style.opacity=".35";$("gameArea").querySelector(".item").textContent=selected.join(" ")}
+function checkBuilder(){
+ let b=builders[buildIndex];let answer=selected.join("");
+ let ok=answer===b.answer;
+ $("builderFeedback").innerHTML='<div class="feedback">'+(ok?"✅ Benar!":"❌ Belum tepat. Jawaban yang tepat: "+b.answer)+'<br>'+b.meaning+'<br>'+b.explain+'</div><button class="action" style="margin-top:12px" onclick="nextBuilder()">'+(buildIndex===builders.length-1?"Selesai":"Berikutnya →")+'</button>';
+ if(ok&&!$("builderFeedback").dataset.reward){$("builderFeedback").dataset.reward="1";addXP(15)}
+}
+function nextBuilder(){buildIndex++;if(buildIndex>=builders.length){$("gameArea").innerHTML='<h2>🎉 Latihan selesai!</h2><p class="muted">Bagus! Terus latih susunan kalimat dan pemahaman partikel.</p><button class="action" onclick="startBuilder()">Ulangi latihan</button>';return}selected=[];renderBuilder()}
+function markStudyDay(){
+ let today=new Date().toISOString().slice(0,10);
+ if(state.lastDate!==today){
+  let yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  state.streak=state.lastDate===yesterday?state.streak+1:1;
+  state.lastDate=today;save();
+ }
+}
+function exportData(){
+ let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="klepon-club-progress.json";a.click();URL.revokeObjectURL(a.href);
+}
+function resetData(){
+ if(confirm("Yakin ingin menghapus seluruh progres belajar di browser ini?")){
+  state={...defaultState};save();renderLessons();toast("Progres berhasil direset.");
+ }
+}
+function init(){
+ setTheme(state.theme);updateStats();renderLessons();renderDictionary();newDailyWord();
+ kanaGrid(hira,"hiragana");kanaGrid(kata,"katakana");markStudyDay();
+}
+init();
+</script>
 </body>
 </html>
