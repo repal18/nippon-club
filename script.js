@@ -132,3 +132,47 @@ if ('IntersectionObserver' in window) {
   }, {rootMargin:'-35% 0px -55% 0px'});
   sections.forEach(section => observer.observe(section));
 }
+
+
+// Theme switcher: remembers each visitor's choice on this device.
+const themePicker = document.getElementById('themePicker');
+const themeTrigger = document.getElementById('themeTrigger');
+const themeOptions = document.getElementById('themeOptions');
+const themeCurrentLabel = document.getElementById('themeCurrentLabel');
+const themeNames = {sakura:'Sakura Pink',matcha:'Matcha Green',ocean:'Ocean Blue',lavender:'Lavender',midnight:'Midnight'};
+function applyTheme(theme) {
+  const safeTheme = Object.hasOwn(themeNames, theme) ? theme : 'sakura';
+  document.body.dataset.theme = safeTheme;
+  themeCurrentLabel.textContent = themeNames[safeTheme];
+  document.querySelectorAll('[data-theme-choice]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.themeChoice === safeTheme));
+  });
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', safeTheme === 'midnight' ? '#211e29' : safeTheme === 'matcha' ? '#edf4e9' : safeTheme === 'ocean' ? '#eaf5fb' : safeTheme === 'lavender' ? '#f2edfb' : '#fff5f7');
+  try { localStorage.setItem('nipponClubTheme', safeTheme); } catch (error) { /* Storage may be unavailable; theme still works for this visit. */ }
+}
+let savedTheme = 'sakura';
+try { savedTheme = localStorage.getItem('nipponClubTheme') || 'sakura'; } catch (error) { /* Use the default theme. */ }
+applyTheme(savedTheme);
+themeTrigger.addEventListener('click', () => {
+  const isOpen = !themeOptions.hidden;
+  themeOptions.hidden = isOpen;
+  themeTrigger.setAttribute('aria-expanded', String(!isOpen));
+});
+document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => {
+  applyTheme(button.dataset.themeChoice);
+  themeOptions.hidden = true;
+  themeTrigger.setAttribute('aria-expanded', 'false');
+}));
+document.addEventListener('click', event => {
+  if (!themePicker.contains(event.target)) {
+    themeOptions.hidden = true;
+    themeTrigger.setAttribute('aria-expanded', 'false');
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    themeOptions.hidden = true;
+    themeTrigger.setAttribute('aria-expanded', 'false');
+    themeTrigger.focus();
+  }
+});
