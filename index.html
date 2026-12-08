@@ -3,389 +3,287 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f8f7f4">
-  <meta name="description" content="Klepon Club — tempat belajar bahasa Jepang dengan cara yang menyenangkan.">
+  <meta name="theme-color" content="#f7f5fc">
+  <meta name="description" content="Klepon Club — ruang belajar bahasa Jepang yang menyenangkan, lengkap, dan interaktif.">
   <title>Klepon Club — Japanese Learning Campus</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
+
 <body>
-  <div class="app-shell">
+  <div class="app-shell" id="appShell">
+
+    <!-- MOBILE OVERLAY -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" data-page="home">
-        <span class="brand-mark">K</span>
-        <span class="brand-copy">
-          <strong>klepon club</strong>
-          <small>日本語を楽しもう</small>
-        </span>
-      </a>
+      <div class="sidebar-top">
+        <a class="brand" href="#" data-page="dashboard" aria-label="Klepon Club Home">
+          <span class="brand-icon">🍡</span>
+          <span class="brand-copy">
+            <strong>Klepon Club</strong>
+            <small>Japanese Learning Campus</small>
+          </span>
+        </a>
 
-      <div class="sidebar-label">MENU UTAMA</div>
-      <nav class="side-nav">
-        <button class="nav-item active" data-page="home"><span>⌂</span> Dashboard</button>
-        <button class="nav-item" data-page="learn"><span>▤</span> Ruang Belajar</button>
-        <button class="nav-item" data-page="library"><span>▦</span> Perpustakaan</button>
-        <button class="nav-item" data-page="practice"><span>✎</span> Latihan</button>
-        <button class="nav-item" data-page="games"><span>♧</span> Mini Games</button>
-      </nav>
-
-      <div class="sidebar-label">PERSONAL</div>
-      <nav class="side-nav">
-        <button class="nav-item" data-page="progress"><span>◷</span> Perkembangan</button>
-        <button class="nav-item" data-page="achievements"><span>✧</span> Pencapaian</button>
-        <button class="nav-item" data-page="profile"><span>☻</span> Profil Saya</button>
-      </nav>
-
-      <div class="sidebar-spacer"></div>
-
-      <div class="sidebar-quote">
-        <span class="quote-spark">✳</span>
-        <p>小さな一歩が大きな進歩になる。</p>
-        <small>Langkah kecil membawa kemajuan besar.</small>
+        <button class="icon-button sidebar-close" id="sidebarClose" aria-label="Tutup menu">
+          <span>✕</span>
+        </button>
       </div>
 
-      <div class="sidebar-user">
-        <div class="avatar" id="sidebarAvatar">R</div>
-        <div class="user-meta">
-          <strong id="sidebarName">Japanese Learner</strong>
-          <small id="sidebarLevel">Level 1 · Beginner</small>
+      <div class="sidebar-profile">
+        <div class="profile-avatar" id="sidebarAvatar">🌸</div>
+        <div class="profile-info">
+          <strong id="sidebarUserName">Japanese Learner</strong>
+          <span id="sidebarUserLevel">Beginner · Level 1</span>
         </div>
-        <button class="icon-button" data-page="profile" aria-label="Buka profil">···</button>
+        <span class="profile-status" title="Semangat belajar!"></span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navigasi utama">
+        <div class="nav-group">
+          <span class="nav-label">MAIN MENU</span>
+
+          <button class="nav-item active" data-page="dashboard">
+            <span class="nav-icon">⌂</span>
+            <span>Dashboard</span>
+            <span class="nav-indicator"></span>
+          </button>
+
+          <button class="nav-item" data-page="my-learning">
+            <span class="nav-icon">📚</span>
+            <span>My Learning</span>
+          </button>
+
+          <button class="nav-item" data-page="academy">
+            <span class="nav-icon">🎓</span>
+            <span>JLPT Academy</span>
+            <span class="nav-tag">N5–N4</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-label">LEARNING LIBRARY</span>
+
+          <button class="nav-item" data-page="kana">
+            <span class="nav-icon">あ</span>
+            <span>Kana Classroom</span>
+          </button>
+
+          <button class="nav-item" data-page="kanji">
+            <span class="nav-icon">漢</span>
+            <span>Kanji Library</span>
+          </button>
+
+          <button class="nav-item" data-page="vocabulary">
+            <span class="nav-icon">言</span>
+            <span>Vocabulary</span>
+          </button>
+
+          <button class="nav-item" data-page="grammar">
+            <span class="nav-icon">文</span>
+            <span>Grammar Room</span>
+          </button>
+
+          <button class="nav-item" data-page="reading">
+            <span class="nav-icon">📖</span>
+            <span>Reading Corner</span>
+          </button>
+
+          <button class="nav-item" data-page="conversation">
+            <span class="nav-icon">💬</span>
+            <span>Conversation</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-label">PRACTICE ZONE</span>
+
+          <button class="nav-item" data-page="flashcards">
+            <span class="nav-icon">🗂️</span>
+            <span>Flashcards</span>
+          </button>
+
+          <button class="nav-item" data-page="quiz">
+            <span class="nav-icon">✏️</span>
+            <span>Quiz Center</span>
+          </button>
+
+          <button class="nav-item" data-page="listening">
+            <span class="nav-icon">🎧</span>
+            <span>Listening Lab</span>
+          </button>
+
+          <button class="nav-item" data-page="games">
+            <span class="nav-icon">🎮</span>
+            <span>Mini Games</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-label">YOUR SPACE</span>
+
+          <button class="nav-item" data-page="achievements">
+            <span class="nav-icon">🏆</span>
+            <span>Achievements</span>
+          </button>
+
+          <button class="nav-item" data-page="statistics">
+            <span class="nav-icon">📊</span>
+            <span>Statistics</span>
+          </button>
+
+          <button class="nav-item" data-page="profile">
+            <span class="nav-icon">👤</span>
+            <span>My Profile</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-quote">
+          <span class="quote-icon">🌱</span>
+          <p>Little by little, one learns.</p>
+          <small>少しずつ、学んでいこう。</small>
+        </div>
+
+        <button class="nav-item settings-nav" data-page="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>Settings</span>
+        </button>
+
+        <div class="sidebar-footer">
+          <span>Made with 🍡</span>
+          <span>Klepon Club <b>v4.0</b></span>
+        </div>
       </div>
     </aside>
 
+    <!-- MAIN AREA -->
     <main class="main-area">
+
+      <!-- TOPBAR -->
       <header class="topbar">
-        <button class="mobile-menu icon-button" id="mobileMenu" aria-label="Buka menu">☰</button>
-        <div class="breadcrumb">
-          <span>Klepon Club</span><span class="crumb-divider">/</span>
-          <strong id="currentPageTitle">Dashboard</strong>
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu-button" id="mobileMenuButton" aria-label="Buka menu">
+            <span>☰</span>
+          </button>
+
+          <div class="breadcrumb">
+            <span class="breadcrumb-root">Klepon Club</span>
+            <span class="breadcrumb-divider">/</span>
+            <strong id="currentPageTitle">Dashboard</strong>
+          </div>
         </div>
+
         <div class="topbar-right">
-          <div class="top-date" id="todayDate"></div>
-          <button class="streak-pill" data-page="progress"><span>🔥</span><strong id="topStreak">0</strong><small>hari</small></button>
-          <button class="top-avatar" data-page="profile" id="topAvatar">R</button>
+          <div class="topbar-date" id="currentDate">Loading date...</div>
+
+          <button class="topbar-icon-button" id="globalSearchButton" aria-label="Cari materi" title="Cari materi">
+            <span>⌕</span>
+          </button>
+
+          <button class="topbar-icon-button notification-button" id="notificationButton" aria-label="Notifikasi" title="Notifikasi">
+            <span>♧</span>
+            <i></i>
+          </button>
+
+          <button class="topbar-user" data-page="profile">
+            <span class="topbar-avatar" id="topbarAvatar">🌸</span>
+            <span class="topbar-user-copy">
+              <strong id="topbarUserName">Learner</strong>
+              <small id="topbarUserRank">Beginner</small>
+            </span>
+            <span class="topbar-chevron">⌄</span>
+          </button>
         </div>
       </header>
 
-      <div class="page-container">
-        <!-- DASHBOARD -->
-        <section class="page active" id="page-home">
-          <div class="welcome-row">
-            <div>
-              <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR LITTLE JAPANESE CORNER</div>
-              <h1>おかえりなさい！<br><span id="welcomeName">Selamat datang kembali</span> 🌸</h1>
-              <p class="page-subtitle">Pelan-pelan saja. Yang penting, hari ini kamu belajar sesuatu.</p>
-            </div>
-            <div class="welcome-decoration">
-              <div class="sun-disc"></div>
-              <div class="decor-cloud cloud-one"></div>
-              <div class="decor-cloud cloud-two"></div>
-              <div class="welcome-japanese">日本語</div>
-              <div class="welcome-caption">your daily<br>dose of nihongo</div>
-              <span class="floating-sakura sakura-one">✿</span>
-              <span class="floating-sakura sakura-two">✿</span>
-            </div>
-          </div>
-
-          <div class="stats-grid">
-            <article class="stat-card stat-xp">
-              <div class="stat-icon">✦</div>
-              <div class="stat-label">TOTAL EXPERIENCE</div>
-              <strong class="stat-value" id="homeXP">0 XP</strong>
-              <small>Terus kumpulkan pengalamanmu</small>
-              <div class="stat-decoration">XP</div>
-            </article>
-            <article class="stat-card stat-level">
-              <div class="stat-icon">♙</div>
-              <div class="stat-label">CURRENT LEVEL</div>
-              <strong class="stat-value" id="homeLevel">Level 1</strong>
-              <small id="homeLevelName">Japanese Beginner</small>
-              <div class="mini-progress"><span id="levelProgress"></span></div>
-            </article>
-            <article class="stat-card stat-streak">
-              <div class="stat-icon">🔥</div>
-              <div class="stat-label">LEARNING STREAK</div>
-              <strong class="stat-value" id="homeStreak">0 hari</strong>
-              <small>Bangun kebiasaan belajarmu</small>
-              <div class="stat-decoration">✧</div>
-            </article>
-            <article class="stat-card stat-lessons">
-              <div class="stat-icon">📖</div>
-              <div class="stat-label">LESSONS COMPLETED</div>
-              <strong class="stat-value" id="homeLessons">0</strong>
-              <small>Materi yang sudah kamu selesaikan</small>
-              <div class="stat-decoration">あ</div>
-            </article>
-          </div>
-
-          <div class="dashboard-grid">
-            <div class="dashboard-main-column">
-              <section class="section-block">
-                <div class="section-heading">
-                  <div><span class="section-kicker">LET'S GET STARTED</span><h2>Agenda belajarmu</h2></div>
-                  <button class="text-link" data-page="learn">Lihat semua materi ↗</button>
-                </div>
-
-                <article class="featured-lesson">
-                  <div class="featured-content">
-                    <span class="soft-tag">REKOMENDASI HARI INI</span>
-                    <h3>Kenalan dengan<br>Hiragana!</h3>
-                    <p>Mulai perjalanan bahasa Jepangmu dari sistem tulisan yang paling dasar.</p>
-                    <div class="lesson-meta"><span>◷ 10 menit</span><span>・</span><span>Beginner</span><span>・</span><span>+30 XP</span></div>
-                    <button class="primary-button" data-lesson="hiragana">Mulai belajar <span>→</span></button>
-                  </div>
-                  <div class="featured-art">
-                    <div class="art-circle"></div>
-                    <div class="kana-big">あ</div>
-                    <div class="kana-small kana-a">い</div>
-                    <div class="kana-small kana-b">う</div>
-                    <div class="art-sticker">はじめまして!</div>
-                    <div class="art-flower">✿</div>
-                  </div>
-                </article>
-              </section>
-
-              <section class="section-block">
-                <div class="section-heading">
-                  <div><span class="section-kicker">EXPLORE & LEARN</span><h2>Jelajahi ruang belajar</h2></div>
-                </div>
-                <div class="category-grid">
-                  <button class="category-card cat-pink" data-page="learn" data-filter="kana">
-                    <span class="category-symbol">あ</span><span class="category-arrow">↗</span>
-                    <strong>Kana</strong><small>Hiragana & Katakana</small>
-                  </button>
-                  <button class="category-card cat-yellow" data-page="library" data-filter="kanji">
-                    <span class="category-symbol">字</span><span class="category-arrow">↗</span>
-                    <strong>Kanji</strong><small>Kenali karakter Jepang</small>
-                  </button>
-                  <button class="category-card cat-green" data-page="library" data-filter="vocabulary">
-                    <span class="category-symbol">語</span><span class="category-arrow">↗</span>
-                    <strong>Kosakata</strong><small>Tambah perbendaharaan kata</small>
-                  </button>
-                  <button class="category-card cat-purple" data-page="library" data-filter="grammar">
-                    <span class="category-symbol">文</span><span class="category-arrow">↗</span>
-                    <strong>Tata Bahasa</strong><small>Susun kalimat sederhana</small>
-                  </button>
-                </div>
-              </section>
-
-              <section class="section-block">
-                <div class="section-heading">
-                  <div><span class="section-kicker">A LITTLE PRACTICE</span><h2>Latihan singkat</h2></div>
-                  <button class="text-link" data-page="practice">Semua latihan ↗</button>
-                </div>
-                <div class="practice-row">
-                  <button class="practice-card" data-game="kana">
-                    <span class="practice-icon practice-pink">あ</span>
-                    <span><strong>Kana Challenge</strong><small>Uji ingatan huruf Jepang</small></span>
-                    <span class="practice-arrow">→</span>
-                  </button>
-                  <button class="practice-card" data-game="vocab">
-                    <span class="practice-icon practice-yellow">語</span>
-                    <span><strong>Word Match</strong><small>Pasangkan kata dan arti</small></span>
-                    <span class="practice-arrow">→</span>
-                  </button>
-                </div>
-              </section>
-            </div>
-
-            <aside class="dashboard-side-column">
-              <section class="side-widget daily-widget">
-                <div class="widget-heading"><div><span class="section-kicker">DAILY MISSION</span><h3>Misi hari ini</h3></div><span class="mission-icon">🎯</span></div>
-                <p class="widget-description">Selesaikan aktivitas kecil untuk menjaga progresmu.</p>
-                <div class="quest-list" id="homeQuestList"></div>
-                <div class="quest-footer"><span id="questCount">0/3 selesai</span><strong id="questPercent">0%</strong></div>
-                <div class="quest-progress"><span id="questProgressBar"></span></div>
-              </section>
-
-              <section class="side-widget weekly-widget">
-                <div class="widget-heading"><div><span class="section-kicker">YOUR ROUTINE</span><h3>Jejak mingguan</h3></div><span class="week-icon">☀</span></div>
-                <div class="week-days" id="weekDays"></div>
-                <p class="widget-footnote">Satu langkah kecil setiap hari ✨</p>
-              </section>
-
-              <section class="side-widget quote-widget">
-                <div class="quote-top"><span>言葉の時間</span><span>✿</span></div>
-                <div class="quote-kanji">頑張って！</div>
-                <h3>Ganbatte!</h3>
-                <p>Semangat! Lakukan yang terbaik dan nikmati proses belajarnya.</p>
-                <small>— Japanese daily phrase</small>
-              </section>
-            </aside>
-          </div>
-        </section>
-
-        <!-- LEARN -->
-        <section class="page" id="page-learn">
-          <div class="page-intro">
-            <div class="eyebrow">LEARNING CAMPUS</div>
-            <h1>Ruang Belajar <span class="heading-emoji">📚</span></h1>
-            <p>Pilih materi, pelajari sedikit demi sedikit, lalu uji pemahamanmu.</p>
-          </div>
-          <div class="learning-banner">
-            <div><span class="soft-tag">START FROM THE BASICS</span><h2>Setiap huruf punya cerita.</h2><p>Bangun fondasi bahasa Jepangmu dari hal-hal sederhana.</p></div>
-            <div class="banner-kana">あ <span>ア</span></div>
-          </div>
-          <div class="section-heading"><div><span class="section-kicker">LEARNING PATH</span><h2>Jalur pembelajaran</h2></div></div>
-          <div class="learning-path-grid">
-            <article class="path-card path-one">
-              <div class="path-number">01</div><div class="path-illustration">あ</div>
-              <span class="path-tag">WRITING SYSTEM</span><h3>Kana Foundation</h3>
-              <p>Pelajari Hiragana dan Katakana sebagai fondasi membaca bahasa Jepang.</p>
-              <div class="path-bottom"><span>10 pelajaran</span><button class="small-button" data-lesson="hiragana">Mulai →</button></div>
-            </article>
-            <article class="path-card path-two">
-              <div class="path-number">02</div><div class="path-illustration">語</div>
-              <span class="path-tag">WORD BUILDING</span><h3>Everyday Vocabulary</h3>
-              <p>Kenali kosakata yang sering digunakan dalam percakapan sehari-hari.</p>
-              <div class="path-bottom"><span>12 pelajaran</span><button class="small-button" data-page="library" data-filter="vocabulary">Jelajahi →</button></div>
-            </article>
-            <article class="path-card path-three">
-              <div class="path-number">03</div><div class="path-illustration">文</div>
-              <span class="path-tag">SENTENCE MAKING</span><h3>Basic Grammar</h3>
-              <p>Mulai menyusun kalimat sederhana dan memahami pola bahasa Jepang.</p>
-              <div class="path-bottom"><span>8 pelajaran</span><button class="small-button" data-page="library" data-filter="grammar">Jelajahi →</button></div>
-            </article>
-            <article class="path-card path-four">
-              <div class="path-number">04</div><div class="path-illustration">会</div>
-              <span class="path-tag">COMMUNICATION</span><h3>Daily Conversation</h3>
-              <p>Belajar ungkapan dasar untuk menyapa dan berkomunikasi.</p>
-              <div class="path-bottom"><span>8 pelajaran</span><button class="small-button" data-page="library" data-filter="phrases">Jelajahi →</button></div>
-            </article>
-          </div>
-          <section class="section-block learn-tip"><span class="tip-icon">💡</span><div><strong>Tips belajar</strong><p>Jangan buru-buru menghafal semuanya. Ulangi materi yang sama sampai kamu benar-benar nyaman.</p></div></section>
-        </section>
-
-        <!-- LIBRARY -->
-        <section class="page" id="page-library">
-          <div class="page-intro">
-            <div class="eyebrow">THE KNOWLEDGE SHELF</div>
-            <h1>Perpustakaan <span class="heading-emoji">🌷</span></h1>
-            <p>Kumpulan kosakata, kanji, tata bahasa, dan ungkapan Jepang.</p>
-          </div>
-          <div class="library-toolbar">
-            <div class="search-box"><span>⌕</span><input id="librarySearch" type="search" placeholder="Cari kata Jepang, romaji, atau artinya..."></div>
-            <div class="library-tabs" id="libraryTabs">
-              <button class="library-tab active" data-library="vocabulary">Kosakata</button>
-              <button class="library-tab" data-library="kana">Kana</button>
-              <button class="library-tab" data-library="kanji">Kanji</button>
-              <button class="library-tab" data-library="grammar">Tata Bahasa</button>
-              <button class="library-tab" data-library="phrases">Ungkapan</button>
-            </div>
-          </div>
-          <div class="library-layout">
-            <div class="library-results">
-              <div class="results-heading"><strong id="libraryResultTitle">Kosakata dasar</strong><span id="libraryResultCount">0 item</span></div>
-              <div class="library-grid" id="libraryGrid"></div>
-            </div>
-            <aside class="word-detail" id="wordDetail">
-              <div class="detail-empty"><span>あ</span><strong>Pilih sebuah materi</strong><p>Klik salah satu kartu untuk melihat detail dan mendengarkan pelafalannya.</p></div>
-            </aside>
-          </div>
-        </section>
-
-        <!-- PRACTICE -->
-        <section class="page" id="page-practice">
-          <div class="page-intro">
-            <div class="eyebrow">PRACTICE MAKES PROGRESS</div>
-            <h1>Ruang Latihan <span class="heading-emoji">✏️</span></h1>
-            <p>Uji apa yang sudah kamu pelajari. Tidak harus sempurna, yang penting mencoba.</p>
-          </div>
-          <div class="practice-feature-grid">
-            <article class="practice-feature feature-a"><div class="feature-symbol">あ</div><span class="soft-tag">CHARACTER RECOGNITION</span><h2>Kana Challenge</h2><p>Tebak huruf Hiragana dan Katakana dari bunyinya.</p><div class="feature-bottom"><span>10 soal · +20 XP</span><button data-game="kana">Mulai latihan →</button></div></article>
-            <article class="practice-feature feature-b"><div class="feature-symbol">語</div><span class="soft-tag">VOCABULARY BUILDER</span><h2>Word Match</h2><p>Temukan arti yang tepat dari kosakata Jepang.</p><div class="feature-bottom"><span>10 soal · +20 XP</span><button data-game="vocab">Mulai latihan →</button></div></article>
-            <article class="practice-feature feature-c"><div class="feature-symbol">文</div><span class="soft-tag">GRAMMAR CHECK</span><h2>Grammar Quiz</h2><p>Latih pemahaman pola kalimat bahasa Jepang.</p><div class="feature-bottom"><span>5 soal · +25 XP</span><button data-game="grammar">Mulai latihan →</button></div></article>
-          </div>
-          <div class="practice-note"><span>🌱</span><div><strong>Belajar bukan perlombaan.</strong><p>Kalau jawabanmu salah, baca penjelasannya dan coba lagi. Setiap percobaan tetap berarti.</p></div></div>
-        </section>
-
-        <!-- GAMES -->
-        <section class="page" id="page-games">
-          <div class="page-intro">
-            <div class="eyebrow">PLAY, LEARN, REPEAT</div>
-            <h1>Mini Games <span class="heading-emoji">🎮</span></h1>
-            <p>Belajar bahasa Jepang sambil bermain dengan tantangan ringan.</p>
-          </div>
-          <div class="game-showcase">
-            <div class="game-showcase-copy"><span class="soft-tag">FEATURED GAME</span><h2>Kana Garden</h2><p>Tanam kebiasaan belajar dengan mengenali karakter Jepang. Jawab pertanyaan dan kumpulkan XP untuk akunmu.</p><button class="primary-button" data-game="kana">Main sekarang <span>→</span></button></div>
-            <div class="garden-art"><div class="garden-sun"></div><div class="garden-kana">あ</div><div class="garden-flower f1">✿</div><div class="garden-flower f2">✿</div><div class="garden-flower f3">✿</div><div class="garden-ground"></div></div>
-          </div>
-          <div class="section-heading"><div><span class="section-kicker">PICK YOUR CHALLENGE</span><h2>Permainan lainnya</h2></div></div>
-          <div class="game-list">
-            <article class="game-card"><div class="game-card-icon game-icon-pink">あ</div><div><strong>Kana Challenge</strong><p>Kenali karakter dan bunyi kana.</p><small>10 pertanyaan · Beginner</small></div><button data-game="kana">Main →</button></article>
-            <article class="game-card"><div class="game-card-icon game-icon-yellow">語</div><div><strong>Word Match</strong><p>Uji ingatan kosakata sehari-hari.</p><small>10 pertanyaan · Beginner</small></div><button data-game="vocab">Main →</button></article>
-            <article class="game-card"><div class="game-card-icon game-icon-purple">文</div><div><strong>Grammar Quiz</strong><p>Pilih pola kalimat yang tepat.</p><small>5 pertanyaan · Beginner</small></div><button data-game="grammar">Main →</button></article>
-          </div>
-        </section>
-
-        <!-- PROGRESS -->
-        <section class="page" id="page-progress">
-          <div class="page-intro"><div class="eyebrow">YOUR PERSONAL JOURNEY</div><h1>Perkembangan <span class="heading-emoji">🌱</span></h1><p>Lihat sejauh mana perjalanan belajarmu berkembang.</p></div>
-          <div class="progress-overview">
-            <article class="progress-highlight"><span class="section-kicker">TOTAL EXPERIENCE</span><strong id="progressXP">0 XP</strong><p>Setiap latihan membawa kamu selangkah lebih maju.</p><div class="level-track"><span id="progressLevelBar"></span></div><small id="progressLevelText">Level 1</small></article>
-            <article class="progress-stat"><span>🔥</span><small>STREAK TERBAIK</small><strong id="bestStreak">0 hari</strong></article>
-            <article class="progress-stat"><span>📖</span><small>PELAJARAN SELESAI</small><strong id="progressLessons">0</strong></article>
-            <article class="progress-stat"><span>🎯</span><small>LATIHAN SELESAI</small><strong id="progressQuizzes">0</strong></article>
-          </div>
-          <section class="section-block">
-            <div class="section-heading"><div><span class="section-kicker">CONSISTENCY IS KEY</span><h2>Aktivitas 7 hari terakhir</h2></div></div>
-            <div class="activity-chart" id="activityChart"></div>
-          </section>
-          <section class="section-block">
-            <div class="section-heading"><div><span class="section-kicker">YOUR HISTORY</span><h2>Aktivitas terbaru</h2></div></div>
-            <div class="activity-list" id="activityList"></div>
-          </section>
-        </section>
-
-        <!-- ACHIEVEMENTS -->
-        <section class="page" id="page-achievements">
-          <div class="page-intro"><div class="eyebrow">LITTLE WINS MATTER</div><h1>Pencapaian <span class="heading-emoji">🏆</span></h1><p>Setiap pencapaian adalah bukti bahwa kamu terus mencoba.</p></div>
-          <div class="achievement-summary"><span>✧</span><div><strong id="achievementCount">0 / 8</strong><small>Pencapaian terbuka</small></div><div class="achievement-progress"><span id="achievementBar"></span></div></div>
-          <div class="achievement-grid" id="achievementGrid"></div>
-        </section>
-
-        <!-- PROFILE -->
-        <section class="page" id="page-profile">
-          <div class="page-intro"><div class="eyebrow">A LITTLE ABOUT YOU</div><h1>Profil Saya <span class="heading-emoji">☁️</span></h1><p>Atur identitas dan pengalaman belajar di Klepon Club.</p></div>
-          <div class="profile-layout">
-            <section class="profile-card">
-              <div class="profile-cover"><span>日本語の旅</span></div>
-              <div class="profile-main"><div class="profile-avatar" id="profileAvatar">R</div><div><h2 id="profileDisplayName">Japanese Learner</h2><p id="profileLevelLabel">Level 1 · Beginner</p></div></div>
-              <div class="profile-divider"></div>
-              <div class="profile-numbers"><div><strong id="profileXP">0</strong><small>Total XP</small></div><div><strong id="profileStreak">0</strong><small>Day streak</small></div><div><strong id="profileLessons">0</strong><small>Lessons</small></div></div>
-            </section>
-            <section class="settings-card">
-              <span class="section-kicker">PERSONAL SETTINGS</span><h2>Pengaturan profil</h2>
-              <label class="field-label" for="nameInput">Nama panggilan</label>
-              <input class="text-field" id="nameInput" maxlength="24" placeholder="Masukkan nama panggilan">
-              <label class="field-label" for="goalSelect">Target belajar harian</label>
-              <select class="text-field" id="goalSelect"><option value="5">5 menit — santai</option><option value="10">10 menit — konsisten</option><option value="15">15 menit — fokus</option><option value="20">20 menit — serius</option></select>
-              <button class="primary-button save-profile" id="saveProfile">Simpan perubahan <span>→</span></button>
-              <div class="settings-divider"></div>
-              <span class="section-kicker">DATA & PRIVACY</span><h3>Data pembelajaran</h3>
-              <p class="settings-note">Progres tersimpan secara lokal di browser yang kamu gunakan.</p>
-              <button class="reset-button" id="resetProgress">Reset seluruh progres</button>
-            </section>
-          </div>
-        </section>
-
-        <footer class="app-footer"><span>© 2026 Klepon Club</span><span>Made with a little bit of おもち and a lot of love ♡</span></footer>
+      <!-- PAGE CONTENT -->
+      <div class="page-container" id="pageContainer">
+        <div class="page-loading" id="pageLoading">
+          <div class="loading-mark">🍡</div>
+          <p>Preparing your learning space...</p>
+        </div>
       </div>
+
+      <!-- FOOTER -->
+      <footer class="main-footer">
+        <span>© <span id="footerYear">2026</span> Klepon Club</span>
+        <span>Learn Japanese at your own pace. 🌸</span>
+      </footer>
     </main>
   </div>
 
-  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <!-- GLOBAL SEARCH MODAL -->
+  <div class="modal-backdrop" id="searchModal" aria-hidden="true">
+    <section class="modal search-modal" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">FIND SOMETHING</span>
+          <h2 id="searchModalTitle">Search the Library</h2>
+        </div>
+        <button class="icon-button modal-close" data-close-modal="searchModal" aria-label="Tutup">✕</button>
+      </div>
 
-  <div class="modal-backdrop" id="gameModal">
-    <div class="game-modal">
-      <button class="modal-close" id="closeGame" aria-label="Tutup">×</button>
-      <div id="gameContent"></div>
+      <div class="search-input-wrap">
+        <span>⌕</span>
+        <input id="globalSearchInput" type="search" placeholder="Cari kosakata, kanji, grammar..." autocomplete="off">
+        <kbd>ESC</kbd>
+      </div>
+
+      <div class="search-results" id="globalSearchResults">
+        <div class="search-empty">
+          <span>🔎</span>
+          <p>Mulai ketik untuk mencari materi.</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span>Search across your learning library</span>
+        <span>Powered by Klepon Club</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- GENERAL MODAL -->
+  <div class="modal-backdrop" id="generalModal" aria-hidden="true">
+    <section class="modal general-modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow" id="generalModalEyebrow">KLEPON CLUB</span>
+          <h2 id="generalModalTitle">Details</h2>
+        </div>
+        <button class="icon-button modal-close" data-close-modal="generalModal" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body" id="generalModalBody"></div>
+      <div class="modal-actions" id="generalModalActions"></div>
+    </section>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- LEVEL UP OVERLAY -->
+  <div class="celebration-overlay" id="celebrationOverlay" aria-hidden="true">
+    <div class="celebration-card">
+      <div class="celebration-sparkles">✦ ✧ ✦</div>
+      <div class="celebration-icon" id="celebrationIcon">🎉</div>
+      <span class="eyebrow">SOMETHING WONDERFUL</span>
+      <h2 id="celebrationTitle">Level Up!</h2>
+      <p id="celebrationDescription">Your hard work is paying off.</p>
+      <button class="primary-button" id="celebrationClose">Continue Learning</button>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <!-- AUDIO ELEMENT -->
+  <audio id="appAudio" preload="none"></audio>
+
 </body>
 </html>
